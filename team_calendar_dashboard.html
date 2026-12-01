@@ -184,38 +184,38 @@
       <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
-            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.6</span>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight whitespace-nowrap">DC 團隊行事曆</h1>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">V1.1.7</span>
           </div>
         </div>
 
         <!-- 右側季度與日期標籤 ＋ 控制選單 (手機與平板自動自適應排列) -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
           <!-- 雲端同步 status 按鈕 -->
-          <button onclick="openCloudSyncModal()" id="cloudStatusBtn" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] sm:text-xs font-bold rounded-lg border border-amber-300 transition-all">
+          <button onclick="openCloudSyncModal()" id="cloudStatusBtn" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] sm:text-xs font-bold rounded-lg border border-amber-300 transition-all whitespace-nowrap shrink-0">
             <i data-lucide="cloud" id="cloudStatusIcon" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
-            <span id="cloudStatusText" class="truncate max-w-[110px] sm:max-w-none">☁️ 全團隊自動同步</span>
+            <span id="cloudStatusText" class="truncate max-w-[140px] sm:max-w-none">☁️ 全團隊自動同步</span>
           </button>
 
           <!-- 成員管理按鈕 -->
-          <button onclick="openManageMembersModal()" id="btnManageMembers" class="flex items-center justify-center px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] sm:text-xs font-bold rounded-lg border border-slate-200 transition-colors whitespace-nowrap">
+          <button onclick="openManageMembersModal()" id="btnManageMembers" class="flex items-center justify-center px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] sm:text-xs font-bold rounded-lg border border-slate-200 transition-colors whitespace-nowrap shrink-0">
             <span>調整組織成員</span>
           </button>
 
           <!-- 公司活動管理按鈕 -->
-          <button onclick="openManageCompanyEventsModal()" id="btnManageCompanyEvents" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] sm:text-xs font-bold rounded-lg border border-purple-200 transition-colors whitespace-nowrap">
+          <button onclick="openManageCompanyEventsModal()" id="btnManageCompanyEvents" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] sm:text-xs font-bold rounded-lg border border-purple-200 transition-colors whitespace-nowrap shrink-0">
             <i data-lucide="building" class="w-3.5 h-3.5 text-purple-600 shrink-0"></i>
             <span>調整公司活動</span>
           </button>
 
           <!-- 國定假日手動管理按鈕 -->
-          <button onclick="openManageHolidaysModal()" id="btnManageHolidays" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-bold rounded-lg border border-rose-200 transition-colors whitespace-nowrap">
+          <button onclick="openManageHolidaysModal()" id="btnManageHolidays" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-bold rounded-lg border border-rose-200 transition-colors whitespace-nowrap shrink-0">
             <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
             <span>調整國定假日</span>
           </button>
 
           <!-- 季度與日期區間顯示框 -->
-          <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-3 py-1 text-right shrink-0">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-3 py-1 text-right shrink-0 whitespace-nowrap">
             <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-wider" id="seasonLabel">2026 秋季</div>
             <div class="text-[11px] sm:text-xs font-extrabold text-slate-800 font-mono" id="periodRangeLabel">9/01 - 10/31</div>
           </div>
@@ -229,36 +229,36 @@
       <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 text-xs font-medium text-slate-600">
         <!-- 圖例群 (自適應各尺寸螢幕) -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3.5 text-[11px] sm:text-xs">
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-sky-100 border border-sky-400 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-sky-100 border border-sky-400 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">請假</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-emerald-100 border border-emerald-400 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-emerald-100 border border-emerald-400 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">居家</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-amber-100 border border-amber-400 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-amber-100 border border-amber-400 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">出差</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-rose-100 border border-rose-300 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-rose-100 border border-rose-300 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">國定假日</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-purple-100 border border-purple-400 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-purple-100 border border-purple-400 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">公司活動</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-slate-200 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-slate-200 rounded-xs shrink-0"></span>
             <span class="font-bold text-slate-700">週末</span>
           </div>
-          <div class="flex items-center space-x-1">
-            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-sky-600 rounded-xs"></span>
+          <div class="flex items-center space-x-1 whitespace-nowrap">
+            <span class="w-3.5 h-2.5 sm:w-4 sm:h-3 bg-sky-600 rounded-xs shrink-0"></span>
             <span class="font-bold text-sky-700">今天 (Today)</span>
           </div>
           <span class="text-slate-300 hidden md:inline">｜</span>
-          <span class="text-slate-400 font-mono text-[10px] hidden lg:inline">工作日 = 扣除週末與國定假日</span>
+          <span class="text-slate-400 font-mono text-[10px] hidden lg:inline whitespace-nowrap">工作日 = 扣除週末與國定假日</span>
         </div>
 
         <!-- 年月導航與快捷跳轉按鈕 (手機上單行排開) -->
@@ -349,21 +349,21 @@
       <!-- 卡片標頭 -->
       <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mr-1">
-            <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
+          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mr-1 whitespace-nowrap shrink-0">
+            <i data-lucide="calendar" class="w-4 h-4 text-sky-600 shrink-0"></i>
             時程總覽
           </h3>
           <!-- 新增行程按鈕 -->
-          <button onclick="openModal()" id="btnAddEvent" class="flex items-center space-x-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-sm transition-all hover:scale-[1.02]">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <button onclick="openModal()" id="btnAddEvent" class="flex items-center space-x-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-sm transition-all hover:scale-[1.02] whitespace-nowrap shrink-0">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i>
             <span>新增行程 / 請假</span>
           </button>
-          <button onclick="openManageCompanyEventsModal()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold rounded-lg border border-purple-200 transition-all">
-            <i data-lucide="flag" class="w-3.5 h-3.5 text-purple-600"></i>
+          <button onclick="openManageCompanyEventsModal()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold rounded-lg border border-purple-200 transition-all whitespace-nowrap shrink-0">
+            <i data-lucide="flag" class="w-3.5 h-3.5 text-purple-600 shrink-0"></i>
             <span>公司活動設定</span>
           </button>
-          <button onclick="openManageHolidaysModal()" class="flex items-center space-x-1.5 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg border border-rose-200 transition-all">
-            <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-rose-600"></i>
+          <button onclick="openManageHolidaysModal()" class="flex items-center space-x-1.5 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg border border-rose-200 transition-all whitespace-nowrap shrink-0">
+            <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
             <span class="hidden sm:inline">國定假日設定</span>
             <span class="sm:hidden">假日</span>
           </button>
@@ -372,13 +372,13 @@
         <!-- 右側：總覽大小縮放與版面調整控制列 -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
           <!-- 十字型指引開關按鈕 -->
-          <button type="button" onclick="toggleGanttCrosshair()" id="btnToggleCrosshair" class="flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors" title="開啟或關閉甘特圖「人員 × 日期」十字型高亮指引（單擊空白格可鎖定十字線，雙擊空白格可快速新增排程）">
-            <i data-lucide="crosshair" class="w-3 h-3 text-sky-600"></i>
+          <button type="button" onclick="toggleGanttCrosshair()" id="btnToggleCrosshair" class="flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors whitespace-nowrap shrink-0" title="開啟或關閉甘特圖「人員 × 日期」十字型高亮指引（單擊空白格可鎖定十字線，雙擊空白格可快速新增排程）">
+            <i data-lucide="crosshair" class="w-3 h-3 text-sky-600 shrink-0"></i>
             <span id="crosshairBtnText">十字指引</span>
           </button>
 
           <!-- 比例縮放按鈕組 -->
-          <div class="flex items-center bg-white border border-slate-200 rounded-lg px-1 py-0.5 shadow-2xs" title="調整時程總覽顯示大小（列高、格子與字體）">
+          <div class="flex items-center bg-white border border-slate-200 rounded-lg px-1 py-0.5 shadow-2xs shrink-0 whitespace-nowrap" title="調整時程總覽顯示大小（列高、格子與字體）">
             <span class="text-[10px] text-slate-400 font-bold px-1 hidden md:inline">大小</span>
             <button type="button" onclick="adjustGanttZoom(-1)" class="p-1 text-slate-600 hover:text-sky-700 hover:bg-slate-100 rounded transition-colors" title="縮小總覽">
               <i data-lucide="minus" class="w-3 h-3"></i>
@@ -392,50 +392,50 @@
           </div>
 
           <!-- 寬版滿版切換 -->
-          <button type="button" onclick="toggleFullWidthLayout()" id="btnToggleFullWidth" class="flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors" title="切換滿版全寬或標準寬度">
-            <i data-lucide="maximize-2" id="fullWidthIcon" class="w-3 h-3 text-sky-600"></i>
+          <button type="button" onclick="toggleFullWidthLayout()" id="btnToggleFullWidth" class="flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors whitespace-nowrap shrink-0" title="切換滿版全寬或標準寬度">
+            <i data-lucide="maximize-2" id="fullWidthIcon" class="w-3 h-3 text-sky-600 shrink-0"></i>
             <span id="fullWidthBtnText" class="hidden sm:inline">展開滿版</span>
           </button>
 
           <!-- 重設所有自訂長寬尺寸 -->
-          <button type="button" onclick="resetAllGanttDimensions()" id="btnResetGanttSize" class="hidden items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-200 transition-colors" title="重設姓名欄寬、總覽高度與縮放比例">
-            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+          <button type="button" onclick="resetAllGanttDimensions()" id="btnResetGanttSize" class="hidden items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-200 transition-colors whitespace-nowrap shrink-0" title="重設姓名欄寬、總覽高度與縮放比例">
+            <i data-lucide="rotate-ccw" class="w-3 h-3 shrink-0"></i>
             <span>重設尺寸</span>
           </button>
 
-          <span class="text-[11px] text-slate-400 font-medium hidden xl:inline">點姓名看狀況 · 橫向可捲動 ⇄</span>
+          <span class="text-[11px] text-slate-400 font-medium hidden xl:inline whitespace-nowrap">點姓名看狀況 · 橫向可捲動 ⇄</span>
         </div>
       </div>
 
-      <!-- 可橫向與縱向捲動的甘特圖容器 -->
-      <div id="ganttScrollWrapper" class="overflow-x-auto overflow-y-auto touch-scroll custom-scrollbar px-2.5 pt-1.5 pb-2 sm:px-4 sm:pt-2 sm:pb-2.5 relative">
+      <!-- 可橫向與縱向捲動的甘特圖容器 (歸零內距消除 sticky 表頭上方與姓名欄左側縫隙破圖) -->
+      <div id="ganttScrollWrapper" class="overflow-x-auto overflow-y-auto touch-scroll custom-scrollbar p-0 relative bg-white">
         <div id="ganttTimelineContainer" class="min-w-[1080px]">
           <!-- 甘特圖動態生成 -->
         </div>
       </div>
 
       <!-- 底部可上下拖曳調整總覽高度把手 -->
-      <div id="ganttHeightResizer" ondblclick="clearGanttCustomHeight()" title="按住上下拖曳可自由調整時程總覽高度（雙擊恢復自動完整高度）" class="gantt-height-resizer no-print bg-slate-50/90 hover:bg-sky-50 border-t border-slate-100 py-1 flex items-center justify-center gap-2 transition-colors group">
-        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors"></span>
-        <span id="ganttHeightHintText" class="text-[10px] text-slate-400 group-hover:text-sky-700 font-bold select-none">↕ 拖曳調整總覽高度（亦可拖曳姓名欄右緣調整欄寬）</span>
-        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors"></span>
+      <div id="ganttHeightResizer" ondblclick="clearGanttCustomHeight()" title="按住上下拖曳可自由調整時程總覽高度（雙擊恢復自動完整高度）" class="gantt-height-resizer no-print bg-slate-50/90 hover:bg-sky-50 border-t border-slate-100 py-1 px-3 flex items-center justify-center gap-2 transition-colors group">
+        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors shrink-0"></span>
+        <span id="ganttHeightHintText" class="text-[10px] text-slate-400 group-hover:text-sky-700 font-bold select-none truncate">↕ 拖曳調整總覽高度（亦可拖曳姓名欄右緣調整欄寬）</span>
+        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors shrink-0"></span>
       </div>
 
       <!-- 卡片底部國定假日與活動說明列表 -->
-      <div id="holidayLegendFooter" class="px-5 py-2.5 bg-slate-50 border-t border-slate-200/70 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+      <div id="holidayLegendFooter" class="px-3.5 sm:px-5 py-2.5 bg-slate-50 border-t border-slate-200/70 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-600">
         <!-- 動態載入當前區間國定假日提示 -->
       </div>
     </section>
 
     <!-- 區塊二：【下半部雙卡片】（假別明細 ＋ 人力重疊分析） -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 lg:gap-6 items-start">
       
       <!-- 左卡片：【假別明細】 (Leave & Trip Details) -->
-      <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-        <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
+      <div class="xl:col-span-6 2xl:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-              <i data-lucide="list-checks" class="w-4 h-4 text-sky-600"></i>
+            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 whitespace-nowrap">
+              <i data-lucide="list-checks" class="w-4 h-4 text-sky-600 shrink-0"></i>
               假別明細
             </h3>
             <p class="text-[11px] text-slate-400 font-medium">同部門成員假別與出差紀錄清單</p>
@@ -443,7 +443,7 @@
 
           <!-- 假別明細篩選與過期資訊開關 -->
           <div class="flex flex-wrap items-center gap-1.5 text-xs no-print">
-            <select id="expiredFilterSelect" onchange="renderLeaveDetailTable()" class="bg-white border border-slate-200 text-slate-600 text-[11px] rounded px-2 py-1 focus:ring-1 focus:ring-sky-500 font-bold max-w-[125px] truncate">
+            <select id="expiredFilterSelect" onchange="renderLeaveDetailTable()" class="bg-white border border-slate-200 text-slate-600 text-[11px] rounded px-2 py-1 focus:ring-1 focus:ring-sky-500 font-bold max-w-[135px] truncate">
               <option value="future" selected>📅 進行中與未來</option>
               <option value="period">🗓 當前時程區間</option>
               <option value="all">🗂 顯示全部（含歷史）</option>
@@ -455,19 +455,19 @@
               <option value="wfh">居家</option>
               <option value="trip">出差</option>
             </select>
-            <span id="detailCountLabel" class="text-xs text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 font-bold whitespace-nowrap">共 0 筆</span>
+            <span id="detailCountLabel" class="text-xs text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 font-bold whitespace-nowrap shrink-0">共 0 筆</span>
           </div>
         </div>
 
         <div class="overflow-x-auto overflow-y-auto touch-scroll max-h-[380px] custom-scrollbar flex-1">
-          <table class="w-full text-left text-xs">
+          <table class="w-full min-w-[500px] text-left text-xs">
             <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500 font-bold z-10 h-9">
               <tr>
-                <th class="py-2.5 px-4">姓名</th>
-                <th class="py-2.5 px-3">類別</th>
-                <th class="py-2.5 px-3">期間</th>
-                <th class="py-2.5 px-3 text-center">天數 (日曆天)</th>
-                <th class="py-2.5 px-3 text-right no-print">操作</th>
+                <th class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">姓名</th>
+                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">類別</th>
+                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">期間</th>
+                <th class="py-2.5 px-2.5 sm:px-3 text-center whitespace-nowrap" title="實際工作日天數（已扣除週末與國定假日）">工作日</th>
+                <th class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap no-print">操作</th>
               </tr>
             </thead>
             <tbody id="leaveDetailTableBody" class="divide-y divide-slate-100 text-slate-700">
@@ -478,11 +478,11 @@
       </div>
 
       <!-- 右卡片：【人力重疊】 (Coverage & Overlap Notice) -->
-      <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-        <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
+      <div class="xl:col-span-6 2xl:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-              <i data-lucide="users-round" class="w-4 h-4 text-amber-600"></i>
+            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 whitespace-nowrap">
+              <i data-lucide="users-round" class="w-4 h-4 text-amber-600 shrink-0"></i>
               人力重疊
             </h3>
             <p class="text-[11px] text-slate-400 font-medium">同部門兩人以上同時「請假」的工作日（居家/出差不列入）</p>
@@ -491,7 +491,7 @@
             <select id="overlapDeptSelect" onchange="onOverlapDeptSelectChange(this.value)" class="bg-white border border-slate-200 text-slate-600 text-[11px] rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 font-bold max-w-[145px] truncate">
               <!-- 動態生成部門選項 -->
             </select>
-            <select id="overlapExpiredSelect" onchange="renderOverlapTable()" class="bg-white border border-slate-200 text-slate-600 text-[11px] rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 font-bold max-w-[125px] truncate">
+            <select id="overlapExpiredSelect" onchange="renderOverlapTable()" class="bg-white border border-slate-200 text-slate-600 text-[11px] rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 font-bold max-w-[135px] truncate">
               <option value="future" selected>📅 進行中與未來</option>
               <option value="period">🗓 當前時程區間</option>
               <option value="all">🗂 顯示全部（含歷史）</option>
@@ -501,19 +501,19 @@
               <option value="proxy">⚠️ 代理人衝突</option>
               <option value="multi">👥 3人以上不在</option>
             </select>
-            <span id="overlapCountLabel" class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-bold whitespace-nowrap">0 期警示</span>
+            <span id="overlapCountLabel" class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-bold whitespace-nowrap shrink-0">0 期警示</span>
           </div>
         </div>
 
         <div class="overflow-x-auto overflow-y-auto touch-scroll max-h-[380px] custom-scrollbar flex-1">
-          <table class="w-full text-left text-xs">
+          <table class="w-full min-w-[540px] text-left text-xs">
             <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500 font-bold z-10 h-9">
               <tr>
-                <th class="py-2.5 px-4 whitespace-nowrap">期間</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">工作日</th>
-                <th class="py-2.5 px-3">不在人員</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">代理人</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">狀況</th>
+                <th class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">期間</th>
+                <th class="py-2.5 px-2.5 sm:px-3 text-center whitespace-nowrap">工作日</th>
+                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">不在人員</th>
+                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">代理人</th>
+                <th class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap">狀況</th>
               </tr>
             </thead>
             <tbody id="overlapTableBody" class="divide-y divide-slate-100 text-slate-700">
@@ -529,7 +529,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.6</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.7</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
@@ -1830,6 +1830,7 @@ function doPost(e) {
     // ==========================================
     // 時程總覽尺寸縮放、滿版切換與拖曳調整大小系統
     // ==========================================
+    let ganttResizeDebounceTimer = null;
     function initGanttResizeSystem() {
       try {
         const saved = localStorage.getItem('team_calendar_ui_prefs');
@@ -1840,6 +1841,12 @@ function doPost(e) {
       } catch (e) {}
       applyGanttUIPrefsToDOM();
       bindGanttHeightDragHandle();
+      window.addEventListener('resize', () => {
+        if (ganttResizeDebounceTimer) clearTimeout(ganttResizeDebounceTimer);
+        ganttResizeDebounceTimer = setTimeout(() => {
+          applyGanttUIPrefsToDOM();
+        }, 120);
+      });
     }
 
     function saveGanttUIPrefs() {
@@ -1876,7 +1883,7 @@ function doPost(e) {
           : 62;
         const exactTotalW = nameColPx + daysCount * colMin;
         ganttContainer.style.minWidth = `${exactTotalW}px`;
-        ganttContainer.style.width = `${exactTotalW}px`;
+        ganttContainer.style.width = '100%';
       }
 
       const scrollWrap = document.getElementById('ganttScrollWrapper');
@@ -1937,8 +1944,8 @@ function doPost(e) {
       const isXhairOn = ganttUIPrefs.crosshairEnabled !== false;
       if (xhairBtn) {
         xhairBtn.className = isXhairOn
-          ? 'flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors shadow-2xs'
-          : 'flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-400 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors';
+          ? 'flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors shadow-2xs whitespace-nowrap shrink-0'
+          : 'flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-400 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors whitespace-nowrap shrink-0';
       }
       if (ganttContainer) {
         ganttContainer.classList.toggle('gantt-crosshair-enabled', isXhairOn);
@@ -2605,23 +2612,23 @@ function doPost(e) {
         });
       }
 
-      // 精準設定甘特圖外層總寬度，避免雙月 60+ 天超過 1080/1200px 時右側區間遭裁切或錯位
+      // 精準設定甘特圖外層最小總寬度，窄視窗可完整橫向捲動不裁切、寬視窗與滿版模式則自動撐滿不留白
       const scale = (ganttUIPrefs.zoomPercent || 100) / 100;
       const colMinPx = Math.max(20, Math.round(28 * scale));
       const nameColPx = ganttUIPrefs.nameColWidth || (window.innerWidth >= 640 ? 152 : 138);
       const exactTotalWidth = nameColPx + allDays.length * colMinPx;
       container.style.minWidth = `${exactTotalWidth}px`;
-      container.style.width = `${exactTotalWidth}px`;
+      container.style.width = '100%';
 
       const gridColsExpr = `var(--name-col-w, 152px) repeat(${allDays.length}, minmax(var(--gantt-col-min, 28px), 1fr))`;
 
-      // 1. 固定置頂表頭群組 (Sticky Top Header：垂直捲動時年月與日期表頭固定在最上方)
-      let headerHtml = `<div class="sticky top-0 z-30 bg-white shadow-2xs">`;
+      // 1. 固定置頂表頭群組 (Sticky Top Header：垂直捲動時年月與日期表頭固定在最上方且不透明遮蔽底部列)
+      let headerHtml = `<div class="sticky top-0 z-30 bg-white shadow-xs isolate">`;
 
       // 第一層：年月分區 (內嵌 sticky 月份標題，向左或向右捲動時皆可清晰辨識月份)
       headerHtml += `
-        <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
-          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative flex items-center px-2 text-[10px] font-bold text-slate-400 select-none" style="height:24px;">
+        <div class="grid bg-white border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
+          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 flex items-center px-2 text-[10px] font-bold text-slate-400 select-none" style="height:24px;">
             <span class="truncate">人員 (點擊看狀況)</span>
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
           </div>
@@ -2634,8 +2641,8 @@ function doPost(e) {
         </div>
 
         <!-- 第二層：日期與星期 (標註國定假日與全體/部分人員活動，左上角顯示十字座標讀數窗) -->
-        <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
-          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative overflow-hidden" style="height: var(--gantt-header-day-h, 34px);">
+        <div class="grid bg-white border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
+          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 overflow-hidden" style="height: var(--gantt-header-day-h, 34px);">
             <div id="ganttCornerReadout" class="w-full h-full"></div>
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
           </div>
@@ -2662,19 +2669,19 @@ function doPost(e) {
         }
 
         if (isToday) {
-          colBg = "bg-sky-600 text-white font-extrabold shadow-sm ring-2 ring-sky-600 z-10 rounded-t relative is-today-header";
+          colBg = "bg-sky-600 text-white font-extrabold shadow-sm ring-inset ring-2 ring-sky-400 z-10 relative is-today-header";
         } else if (isHoliday) {
-          colBg = "bg-rose-100/80 text-rose-700 font-extrabold cursor-pointer hover:bg-rose-200/70";
+          colBg = "bg-rose-100 text-rose-700 font-extrabold cursor-pointer hover:bg-rose-200";
           dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 ml-0.5"></span>`;
         } else if (hasAllCe) {
-          colBg = "bg-purple-100 text-purple-900 font-extrabold cursor-pointer hover:bg-purple-200/70";
+          colBg = "bg-purple-100 text-purple-900 font-extrabold cursor-pointer hover:bg-purple-200";
           dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-purple-600 ml-0.5"></span>`;
         } else if (hasAnyCe) {
           // 部分人員活動：柔和紫底與雙環圓點
           colBg = "bg-purple-50 text-purple-800 font-extrabold cursor-pointer hover:bg-purple-100";
           dotHtml = `<span class="w-1.5 h-1.5 rounded-full border border-purple-600 bg-purple-200 ml-0.5"></span>`;
         } else if (isWeekend) {
-          colBg = "bg-slate-100/90 text-slate-400";
+          colBg = "bg-slate-100 text-slate-400";
         }
 
         const headerClickAttr = isHoliday
@@ -2695,8 +2702,8 @@ function doPost(e) {
 
       // 第三層：專用「假日 / 活動」提示列
       headerHtml += `
-        <div class="grid border-b border-slate-200 h-5" style="grid-template-columns: ${gridColsExpr};">
-          <div class="px-2 bg-slate-50 font-bold text-[10px] text-slate-500 border-r border-slate-200 sticky left-0 z-40 flex items-center truncate relative">
+        <div class="grid bg-white border-b border-slate-200 h-5" style="grid-template-columns: ${gridColsExpr};">
+          <div class="px-2 bg-slate-50 font-bold text-[10px] text-slate-500 border-r border-slate-200 sticky left-0 z-40 flex items-center truncate">
             <span>假日 / 活動</span>
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)"></div>
           </div>
@@ -2837,7 +2844,7 @@ function doPost(e) {
                 <div onclick="openManageCompanyEventsModal('${ce.id}')"
                      title="${tooltip.replace(/"/g, '&quot;')}"
                      style="left: ${leftPercent}%; width: calc(${widthPercent}% - 2px); margin-left: 1px; bottom: 1px; height: 5px;"
-                     class="absolute bg-purple-600 hover:bg-purple-700 rounded-full pointer-events-auto cursor-pointer z-20 shadow-2xs">
+                     class="absolute bg-purple-600 hover:bg-purple-700 rounded-full pointer-events-auto cursor-pointer z-[15] shadow-2xs">
                 </div>
               `;
             } else {
@@ -2977,11 +2984,11 @@ function doPost(e) {
       if (uniqueHolidays.length > 0) {
         uniqueHolidays.forEach(h => {
           footerItems.push(`
-            <div onclick="scrollGanttToDate('${h.date}')" title="點擊捲動甘特圖至 ${h.date}" class="flex items-center space-x-1 text-slate-700 hover:bg-rose-50 hover:text-rose-800 px-1.5 py-0.5 rounded transition-colors cursor-pointer">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <div onclick="scrollGanttToDate('${h.date}')" title="點擊捲動甘特圖至 ${h.date}" class="flex items-center space-x-1 text-slate-700 hover:bg-rose-50 hover:text-rose-800 px-1.5 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span class="font-mono font-bold">${h.date.slice(5)}</span>
               <span class="font-extrabold text-slate-800">${h.name}</span>
-              <button type="button" onclick="event.stopPropagation(); openManageHolidaysModal('${h.date}')" title="修改國定假日 (${h.date})" class="ml-0.5 p-0.5 text-slate-400 hover:text-rose-700 rounded">
+              <button type="button" onclick="event.stopPropagation(); openManageHolidaysModal('${h.date}')" title="修改國定假日 (${h.date})" class="ml-0.5 p-0.5 text-slate-400 hover:text-rose-700 rounded shrink-0">
                 <i data-lucide="edit-2" class="w-3 h-3"></i>
               </button>
             </div>
@@ -3001,13 +3008,13 @@ function doPost(e) {
             ? `<span class="text-[10px] font-bold bg-purple-200/80 text-purple-900 px-1.5 py-0.2 rounded">👥 ${sum.badgeText}</span>`
             : `<span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-1 rounded">全員</span>`;
           footerItems.push(`
-            <div onclick="scrollGanttToDate('${e.startDate}')" title="點擊捲動甘特圖至 ${e.startDate} ｜ 參與人員：${sum.namesText}${e.note ? ' ｜ ' + e.note : ''}" class="flex items-center space-x-1.5 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer">
+            <div onclick="scrollGanttToDate('${e.startDate}')" title="點擊捲動甘特圖至 ${e.startDate} ｜ 參與人員：${sum.namesText}${e.note ? ' ｜ ' + e.note : ''}" class="flex items-center space-x-1.5 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap">
               ${leadMarker}
               <span class="font-mono font-bold text-xs">${rangeText}</span>
               <span class="font-black text-xs text-purple-950">${e.name}</span>
               ${scopeTag}
               ${e.note ? `<span class="text-[10px] text-purple-600 hidden sm:inline">(${e.note})</span>` : ''}
-              <button type="button" onclick="event.stopPropagation(); openManageCompanyEventsModal('${e.id}')" title="編輯此活動" class="ml-0.5 p-0.5 text-purple-400 hover:text-purple-800 rounded">
+              <button type="button" onclick="event.stopPropagation(); openManageCompanyEventsModal('${e.id}')" title="編輯此活動" class="ml-0.5 p-0.5 text-purple-400 hover:text-purple-800 rounded shrink-0">
                 <i data-lucide="edit-2" class="w-3 h-3"></i>
               </button>
             </div>
@@ -3105,23 +3112,25 @@ function doPost(e) {
         const periodStr = (ev.startDate === ev.endDate) ? startFormatted : `${startFormatted} － ${endFormatted}`;
 
         const actionCellHtml = `
-          <button onclick="editEvent('${ev.id}')" class="text-sky-600 hover:text-sky-800 font-bold mr-2">編輯</button>
-          <button onclick="deleteEvent('${ev.id}')" class="text-rose-600 hover:text-rose-800 font-bold">刪除</button>
+          <div class="inline-flex items-center justify-end gap-2.5 whitespace-nowrap">
+            <button onclick="editEvent('${ev.id}')" class="text-sky-600 hover:text-sky-800 font-bold whitespace-nowrap">編輯</button>
+            <button onclick="deleteEvent('${ev.id}')" class="text-rose-600 hover:text-rose-800 font-bold whitespace-nowrap">刪除</button>
+          </div>
         `;
 
         const memberCellHtml = m
-          ? `<button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="font-black text-slate-800 hover:text-sky-700 hover:underline text-left" title="點選查看出勤狀況指引">${memberName}</button>`
-          : `<span class="font-black text-slate-800">${memberName}</span>`;
+          ? `<button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="font-black text-slate-800 hover:text-sky-700 hover:underline text-left whitespace-nowrap" title="點選查看出勤狀況指引">${memberName}</button>`
+          : `<span class="font-black text-slate-800 whitespace-nowrap">${memberName}</span>`;
 
         return `
           <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-4">${memberCellHtml}</td>
-            <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${badgeStyle}">${typeName}</span>
+            <td class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">${memberCellHtml}</td>
+            <td class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-bold border whitespace-nowrap ${badgeStyle}">${typeName}</span>
             </td>
-            <td class="py-2.5 px-3 font-mono font-extrabold text-slate-700">${periodStr}</td>
-            <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-600">${workDays}</td>
-            <td class="py-2.5 px-3 text-right no-print">
+            <td class="py-2.5 px-2.5 sm:px-3 font-mono font-extrabold text-slate-700 whitespace-nowrap">${periodStr}</td>
+            <td class="py-2.5 px-2.5 sm:px-3 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${workDays}</td>
+            <td class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap no-print">
               ${actionCellHtml}
             </td>
           </tr>
@@ -3328,13 +3337,13 @@ function doPost(e) {
 
         return `
           <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-4 font-mono font-extrabold text-slate-800 whitespace-nowrap">${periodStr}</td>
-            <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-600">${r.workDays}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-700 text-[11px]">
+            <td class="py-2.5 px-3.5 sm:px-4 font-mono font-extrabold text-slate-800 whitespace-nowrap">${periodStr}</td>
+            <td class="py-2.5 px-2.5 sm:px-3 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${r.workDays}</td>
+            <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-700 text-[11px] min-w-[140px]">
               ${r.members}
             </td>
-            <td class="py-2.5 px-3 text-[11px] whitespace-nowrap">${proxyCell}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-2.5 sm:px-3 text-[11px] whitespace-nowrap">${proxyCell}</td>
+            <td class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap">${statusBadge}</td>
           </tr>
         `;
       }).join('');
