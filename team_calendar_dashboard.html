@@ -97,6 +97,51 @@
     .cal-day-btn:hover:not(:disabled) {
       transform: scale(1.06);
     }
+    /* 時程總覽：人員 × 日期 十字型指引 (Crosshair Guide) 樣式 */
+    .gantt-crosshair-enabled [data-gantt-cell] {
+      cursor: crosshair;
+    }
+    .xhair-col-active {
+      background-image: linear-gradient(rgba(14, 165, 233, 0.10), rgba(14, 165, 233, 0.10)) !important;
+      box-shadow: inset 1px 0 0 rgba(2, 132, 199, 0.38), inset -1px 0 0 rgba(2, 132, 199, 0.38);
+    }
+    .xhair-header-active {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      box-shadow: inset 0 0 0 2px #0284c7 !important;
+      z-index: 25 !important;
+      position: relative;
+    }
+    .xhair-header-active.is-today-header {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 0 2px #fde047 !important;
+    }
+    .xhair-row-active {
+      background-image: linear-gradient(rgba(14, 165, 233, 0.08), rgba(14, 165, 233, 0.08));
+      box-shadow: inset 0 1px 0 rgba(2, 132, 199, 0.38), inset 0 -1px 0 rgba(2, 132, 199, 0.38);
+    }
+    .xhair-name-active {
+      background-color: #e0f2fe !important;
+      box-shadow: inset 4px 0 0 #0284c7, inset 0 1px 0 rgba(2, 132, 199, 0.3), inset 0 -1px 0 rgba(2, 132, 199, 0.3) !important;
+    }
+    .xhair-name-active .member-row-label {
+      color: #0369a1 !important;
+      font-weight: 900 !important;
+    }
+    .xhair-cell-focus {
+      background-color: rgba(14, 165, 233, 0.22) !important;
+      box-shadow: inset 0 0 0 2px #0284c7 !important;
+      position: relative;
+      z-index: 5;
+    }
+    .xhair-pinned-badge {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    /* 左上角對角線十字座標表頭背景 */
+    .corner-diagonal-bg {
+      background-image: linear-gradient(to top right, transparent calc(50% - 0.5px), #cbd5e1 calc(50% - 0.5px), #cbd5e1 calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    }
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
     }
@@ -117,7 +162,7 @@
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.0</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.1</span>
           </div>
         </div>
 
@@ -303,6 +348,12 @@
 
         <!-- 右側：總覽大小縮放與版面調整控制列 -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
+          <!-- 十字型指引開關按鈕 -->
+          <button type="button" onclick="toggleGanttCrosshair()" id="btnToggleCrosshair" class="flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors" title="開啟或關閉甘特圖「人員 × 日期」十字型高亮指引（單擊空白格可鎖定十字線，雙擊空白格可快速新增排程）">
+            <i data-lucide="crosshair" class="w-3 h-3 text-sky-600"></i>
+            <span id="crosshairBtnText">十字指引</span>
+          </button>
+
           <!-- 比例縮放按鈕組 -->
           <div class="flex items-center bg-white border border-slate-200 rounded-lg px-1 py-0.5 shadow-2xs" title="調整時程總覽顯示大小（列高、格子與字體）">
             <span class="text-[10px] text-slate-400 font-bold px-1 hidden md:inline">大小</span>
@@ -455,7 +506,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.0</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.1</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
@@ -1297,9 +1348,10 @@ function doPost(e) {
     const GANTT_ZOOM_STEPS = [75, 85, 100, 115, 130, 150];
     let ganttUIPrefs = {
       zoomPercent: 100,
-      nameColWidth: null,   // px，null 代表依螢幕預設
-      customHeight: null,   // px，null 代表自動完整高度
-      fullWidth: false
+      nameColWidth: null,      // px，null 代表依螢幕預設
+      customHeight: null,      // px，null 代表自動完整高度
+      fullWidth: false,
+      crosshairEnabled: true   // 預設開啟「人員 × 日期」十字型指引
     };
 
     // 正規化與自動升級資料結構 (修正舊版 2027 春節誤植，且保留使用者手動修改之國定假日與部分人員活動)
@@ -1824,6 +1876,280 @@ function doPost(e) {
           resetBtn.classList.remove('flex');
         }
       }
+
+      // 同步「十字指引」按鈕狀態與容器 class
+      const xhairBtn = document.getElementById('btnToggleCrosshair');
+      const isXhairOn = ganttUIPrefs.crosshairEnabled !== false;
+      if (xhairBtn) {
+        xhairBtn.className = isXhairOn
+          ? 'flex items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-300 transition-colors shadow-2xs'
+          : 'flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-400 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors';
+      }
+      if (ganttContainer) {
+        ganttContainer.classList.toggle('gantt-crosshair-enabled', isXhairOn);
+      }
+    }
+
+    function toggleGanttCrosshair() {
+      ganttUIPrefs.crosshairEnabled = (ganttUIPrefs.crosshairEnabled === false) ? true : false;
+      if (!ganttUIPrefs.crosshairEnabled) {
+        ganttPinnedCrosshair = null;
+        applyGanttCrosshairHighlight(null, -1);
+      }
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+      updateGanttCornerReadout(null, -1);
+    }
+
+    // ==========================================
+    // 時程總覽：「人員 × 日期」十字型高亮指引引擎 (60fps DOM 快取零重繪)
+    // ==========================================
+    let ganttCrosshairCache = {
+      days: [],
+      colNodes: [],         // colIdx -> [subColEl, ...memberCellEls]
+      headerNodes: [],      // colIdx -> headerDayEl
+      rowNodes: new Map(),  // memberId -> rowEl
+      nameNodes: new Map(), // memberId -> nameCellEl
+      trackNodes: new Map(),// memberId -> trackEl
+      cellNodes: new Map()  // "memberId:colIdx" -> cellEl
+    };
+    let ganttActiveCrosshair = { memberId: null, colIdx: -1 };
+    let ganttPinnedCrosshair = null; // { memberId, colIdx } 單擊空白格可釘選鎖定十字線
+    let ganttCrosshairBound = false;
+
+    function rebuildGanttCrosshairCache(allDays) {
+      const container = document.getElementById('ganttTimelineContainer');
+      if (!container) return;
+
+      const colNodes = Array.from({ length: allDays.length }, () => []);
+      const headerNodes = new Array(allDays.length).fill(null);
+      const rowNodes = new Map();
+      const nameNodes = new Map();
+      const trackNodes = new Map();
+      const cellNodes = new Map();
+
+      container.querySelectorAll('[data-gantt-header-col]').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-gantt-header-col'), 10);
+        if (!isNaN(idx) && idx >= 0 && idx < allDays.length) headerNodes[idx] = el;
+      });
+
+      container.querySelectorAll('[data-gantt-col]').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-gantt-col'), 10);
+        if (!isNaN(idx) && idx >= 0 && idx < allDays.length) colNodes[idx].push(el);
+      });
+
+      container.querySelectorAll('[data-gantt-row]').forEach(el => {
+        rowNodes.set(el.getAttribute('data-gantt-row'), el);
+      });
+
+      container.querySelectorAll('[data-gantt-name]').forEach(el => {
+        nameNodes.set(el.getAttribute('data-gantt-name'), el);
+      });
+
+      container.querySelectorAll('[data-gantt-track]').forEach(el => {
+        trackNodes.set(el.getAttribute('data-gantt-track'), el);
+      });
+
+      container.querySelectorAll('[data-gantt-cell]').forEach(el => {
+        cellNodes.set(el.getAttribute('data-gantt-cell'), el);
+      });
+
+      ganttCrosshairCache = { days: allDays, colNodes, headerNodes, rowNodes, nameNodes, trackNodes, cellNodes };
+      ganttActiveCrosshair = { memberId: null, colIdx: -1 };
+
+      bindGanttCrosshairListenersOnce();
+
+      // 若切換縮放後原本有釘選且仍在範圍內，自動恢復釘選十字高亮
+      if (ganttPinnedCrosshair) {
+        if (rowNodes.has(ganttPinnedCrosshair.memberId) && ganttPinnedCrosshair.colIdx >= 0 && ganttPinnedCrosshair.colIdx < allDays.length) {
+          applyGanttCrosshairHighlight(ganttPinnedCrosshair.memberId, ganttPinnedCrosshair.colIdx, true);
+        } else {
+          ganttPinnedCrosshair = null;
+          updateGanttCornerReadout(null, -1);
+        }
+      } else {
+        updateGanttCornerReadout(null, -1);
+      }
+    }
+
+    function clearPinnedCrosshair() {
+      ganttPinnedCrosshair = null;
+      applyGanttCrosshairHighlight(null, -1, true);
+    }
+
+    function updateGanttCornerReadout(memberId, colIdx) {
+      const box = document.getElementById('ganttCornerReadout');
+      if (!box) return;
+
+      if (ganttUIPrefs.crosshairEnabled === false) {
+        box.innerHTML = `
+          <div class="w-full h-full px-1.5 flex items-center justify-center text-[10px] text-slate-400 font-semibold select-none">
+            <span>人員 ／ 日期</span>
+          </div>
+        `;
+        return;
+      }
+
+      const dayObj = (colIdx >= 0 && colIdx < ganttCrosshairCache.days.length) ? ganttCrosshairCache.days[colIdx] : null;
+      const memberObj = memberId ? currentData.members.find(m => m.id === memberId) : null;
+
+      if (!dayObj && !memberObj) {
+        // 預設顯示對角十字座標軸標示 (右上：日期 ➔ ／ 左下：⬇ 人員)
+        box.innerHTML = `
+          <div class="w-full h-full corner-diagonal-bg relative select-none text-[9px] font-extrabold text-slate-500">
+            <span class="absolute top-0.5 right-1.5 text-sky-700">日期 ➔</span>
+            <span class="absolute bottom-0.5 left-1.5 text-slate-600">⬇ 人員</span>
+          </div>
+        `;
+        return;
+      }
+
+      const wk = dayObj ? ['日','一','二','三','四','五','六'][dayObj.dayOfWeek] : '';
+      const dateLabel = dayObj ? `${String(dayObj.month).padStart(2,'0')}/${String(dayObj.day).padStart(2,'0')}(${wk})` : '—';
+      const nameLabel = memberObj ? memberObj.name : '整欄檢視';
+      const isPinned = !!ganttPinnedCrosshair;
+
+      box.innerHTML = `
+        <div onclick="clearPinnedCrosshair()" title="${isPinned ? '已釘選十字指引（點擊解除鎖定）' : '目前十字指引對準位置（點擊空白格可釘選鎖定）'}" class="w-full h-full px-1.5 py-0.5 flex flex-col justify-center ${isPinned ? 'bg-amber-50 border-l-2 border-amber-500 cursor-pointer' : 'bg-sky-50/90 border-l-2 border-sky-600'} select-none overflow-hidden">
+          <div class="flex items-center justify-between gap-1 leading-tight">
+            <span class="font-black text-[10px] ${isPinned ? 'text-amber-900' : 'text-sky-900'} truncate">${isPinned ? '📌 ' : '✛ '}${nameLabel}</span>
+          </div>
+          <div class="font-mono font-extrabold text-[10px] ${isPinned ? 'text-amber-700' : 'text-sky-700'} leading-tight truncate">
+            ${dateLabel}${isPinned ? ' · 解鎖' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function applyGanttCrosshairHighlight(memberId, colIdx, forceUpdate = false) {
+      if (!forceUpdate && ganttActiveCrosshair.memberId === memberId && ganttActiveCrosshair.colIdx === colIdx) {
+        return;
+      }
+
+      const prevM = ganttActiveCrosshair.memberId;
+      const prevC = ganttActiveCrosshair.colIdx;
+
+      // 1. 移除舊高亮
+      if (prevC >= 0) {
+        const oldHeader = ganttCrosshairCache.headerNodes[prevC];
+        if (oldHeader) oldHeader.classList.remove('xhair-header-active');
+        const oldColEls = ganttCrosshairCache.colNodes[prevC] || [];
+        oldColEls.forEach(el => el.classList.remove('xhair-col-active'));
+      }
+      if (prevM) {
+        ganttCrosshairCache.rowNodes.get(prevM)?.classList.remove('xhair-row-active');
+        ganttCrosshairCache.nameNodes.get(prevM)?.classList.remove('xhair-name-active');
+      }
+      if (prevM && prevC >= 0) {
+        ganttCrosshairCache.cellNodes.get(`${prevM}:${prevC}`)?.classList.remove('xhair-cell-focus');
+      }
+
+      // 2. 套用新十字高亮
+      ganttActiveCrosshair = { memberId, colIdx };
+
+      if (ganttUIPrefs.crosshairEnabled !== false) {
+        if (colIdx >= 0) {
+          const newHeader = ganttCrosshairCache.headerNodes[colIdx];
+          if (newHeader) newHeader.classList.add('xhair-header-active');
+          const newColEls = ganttCrosshairCache.colNodes[colIdx] || [];
+          newColEls.forEach(el => el.classList.add('xhair-col-active'));
+        }
+        if (memberId) {
+          ganttCrosshairCache.rowNodes.get(memberId)?.classList.add('xhair-row-active');
+          ganttCrosshairCache.nameNodes.get(memberId)?.classList.add('xhair-name-active');
+        }
+        if (memberId && colIdx >= 0) {
+          ganttCrosshairCache.cellNodes.get(`${memberId}:${colIdx}`)?.classList.add('xhair-cell-focus');
+        }
+      }
+
+      updateGanttCornerReadout(memberId, colIdx);
+    }
+
+    function resolveCrosshairFromPointerEvent(e) {
+      const daysLen = ganttCrosshairCache.days.length;
+      if (daysLen === 0) return { memberId: null, colIdx: -1 };
+
+      // 檢查是否在某成員橫列上 (即使滑過請假長條 Bar 也能由軌道座標精算日期欄！)
+      const rowEl = e.target.closest('[data-gantt-row]');
+      if (rowEl) {
+        const memberId = rowEl.getAttribute('data-gantt-row');
+        const trackEl = ganttCrosshairCache.trackNodes.get(memberId);
+        let colIdx = -1;
+        if (trackEl) {
+          const rect = trackEl.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && rect.width > 0) {
+            colIdx = Math.min(daysLen - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * daysLen)));
+          }
+        }
+        return { memberId, colIdx };
+      }
+
+      // 檢查是否在上方日期表頭或假日/活動提示列上
+      const headerCell = e.target.closest('[data-gantt-header-col]');
+      if (headerCell) {
+        return { memberId: null, colIdx: parseInt(headerCell.getAttribute('data-gantt-header-col'), 10) };
+      }
+      const subCell = e.target.closest('[data-gantt-col]');
+      if (subCell) {
+        return { memberId: null, colIdx: parseInt(subCell.getAttribute('data-gantt-col'), 10) };
+      }
+
+      return { memberId: null, colIdx: -1 };
+    }
+
+    function bindGanttCrosshairListenersOnce() {
+      if (ganttCrosshairBound) return;
+      const container = document.getElementById('ganttTimelineContainer');
+      if (!container) return;
+      ganttCrosshairBound = true;
+
+      container.addEventListener('mousemove', (e) => {
+        if (ganttUIPrefs.crosshairEnabled === false || ganttPinnedCrosshair) return;
+        const { memberId, colIdx } = resolveCrosshairFromPointerEvent(e);
+        applyGanttCrosshairHighlight(memberId, colIdx);
+      });
+
+      container.addEventListener('mouseleave', () => {
+        if (ganttPinnedCrosshair) return;
+        applyGanttCrosshairHighlight(null, -1);
+      });
+
+      // 單擊空白日期格：釘選 / 解除釘選十字指引線
+      container.addEventListener('click', (e) => {
+        if (ganttUIPrefs.crosshairEnabled === false) return;
+        const cellEl = e.target.closest('[data-gantt-cell]');
+        if (!cellEl) return;
+        const [memberId, colStr] = cellEl.getAttribute('data-gantt-cell').split(':');
+        const colIdx = parseInt(colStr, 10);
+        if (ganttPinnedCrosshair && ganttPinnedCrosshair.memberId === memberId && ganttPinnedCrosshair.colIdx === colIdx) {
+          ganttPinnedCrosshair = null;
+          applyGanttCrosshairHighlight(memberId, colIdx, true);
+        } else {
+          ganttPinnedCrosshair = { memberId, colIdx };
+          applyGanttCrosshairHighlight(memberId, colIdx, true);
+        }
+      });
+
+      // 雙擊空白日期格：快速為該成員在該日期新增行程
+      container.addEventListener('dblclick', (e) => {
+        const cellEl = e.target.closest('[data-gantt-cell]');
+        if (!cellEl) return;
+        const [memberId, colStr] = cellEl.getAttribute('data-gantt-cell').split(':');
+        const colIdx = parseInt(colStr, 10);
+        const dayObj = ganttCrosshairCache.days[colIdx];
+        if (memberId && dayObj) {
+          ganttPinnedCrosshair = null;
+          applyGanttCrosshairHighlight(null, -1, true);
+          openModalForMember(memberId, dayObj.dateStr);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && ganttPinnedCrosshair) {
+          clearPinnedCrosshair();
+        }
+      });
     }
 
     function adjustGanttZoom(stepDelta) {
@@ -2242,14 +2568,15 @@ function doPost(e) {
           </div>
         </div>
 
-        <!-- 第二層：日期與星期 (標註國定假日與全體/部分人員活動) -->
+        <!-- 第二層：日期與星期 (標註國定假日與全體/部分人員活動，左上角顯示十字座標讀數窗) -->
         <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
-          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative" style="height: var(--gantt-header-day-h, 34px);">
+          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative overflow-hidden" style="height: var(--gantt-header-day-h, 34px);">
+            <div id="ganttCornerReadout" class="w-full h-full"></div>
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
           </div>
       `;
 
-      allDays.forEach(d => {
+      allDays.forEach((d, dayIdx) => {
         const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
         const isHoliday = !!d.holiday;
         const hasAnyCe = d.companyEvents.length > 0;
@@ -2270,7 +2597,7 @@ function doPost(e) {
         }
 
         if (isToday) {
-          colBg = "bg-sky-600 text-white font-extrabold shadow-sm ring-2 ring-sky-600 z-10 rounded-t relative";
+          colBg = "bg-sky-600 text-white font-extrabold shadow-sm ring-2 ring-sky-600 z-10 rounded-t relative is-today-header";
         } else if (isHoliday) {
           colBg = "bg-rose-100/80 text-rose-700 font-extrabold cursor-pointer hover:bg-rose-200/70";
           dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 ml-0.5"></span>`;
@@ -2290,7 +2617,7 @@ function doPost(e) {
           : (hasAnyCe ? `onclick="openManageCompanyEventsModal('${d.companyEvents[0].id}')"` : '');
 
         headerHtml += `
-          <div ${headerClickAttr} title="${tooltipParts.join(' ｜ ').replace(/"/g, '&quot;')}" style="height: var(--gantt-header-day-h, 34px);" class="px-0 text-center border-r border-slate-200 select-none ${colBg} flex flex-col items-center justify-center">
+          <div data-gantt-header-col="${dayIdx}" ${headerClickAttr} title="${tooltipParts.join(' ｜ ').replace(/"/g, '&quot;')}" style="height: var(--gantt-header-day-h, 34px);" class="px-0 text-center border-r border-slate-200 select-none ${colBg} flex flex-col items-center justify-center transition-colors duration-75">
             <div class="font-extrabold leading-none flex items-center justify-center space-x-0.5" style="font-size: var(--gantt-font-px, 12px);">
               <span>${d.day}</span>
               ${dotHtml}
@@ -2309,7 +2636,7 @@ function doPost(e) {
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)"></div>
           </div>
       `;
-      allDays.forEach(d => {
+      allDays.forEach((d, dayIdx) => {
         const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
         const isHoliday = !!d.holiday;
         const hasAnyCe = d.companyEvents.length > 0;
@@ -2337,7 +2664,7 @@ function doPost(e) {
         }
 
         headerHtml += `
-          <div class="border-r border-slate-200 ${bg} flex items-center justify-center">
+          <div data-gantt-col="${dayIdx}" class="border-r border-slate-200 ${bg} flex items-center justify-center">
             ${dot}
           </div>
         `;
@@ -2369,12 +2696,12 @@ function doPost(e) {
         const memberPartialCompanyEvents = rangeCompanyEvents.filter(ce => ce.scope === 'partial' && isMemberInCompanyEvent(ce, m.id));
 
         rowsHtml += `
-          <div class="grid relative border-b border-slate-200" style="grid-template-columns: var(--name-col-w, 152px) 1fr; height: var(--gantt-row-h, 34px);">
+          <div data-gantt-row="${m.id}" class="grid relative border-b border-slate-200" style="grid-template-columns: var(--name-col-w, 152px) 1fr; height: var(--gantt-row-h, 34px);">
             <!-- 固定成員姓名欄 (點擊姓名彈出該人員出勤狀況指引) -->
-            <div class="px-2 bg-white border-r border-slate-200 flex items-center justify-between sticky left-0 z-20 shadow-xs" style="height: var(--gantt-row-h, 34px);">
+            <div data-gantt-name="${m.id}" class="px-2 bg-white border-r border-slate-200 flex items-center justify-between sticky left-0 z-20 shadow-xs transition-colors duration-75" style="height: var(--gantt-row-h, 34px);">
               <button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="min-w-0 flex-1 pr-1 flex items-center space-x-1.5 text-left group focus:outline-none" title="點擊查看 ${m.name}${m.chineseName ? ' (' + m.chineseName + ')' : ''} 的出勤狀況指引">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${m.color || '#3b82f6'}"></span>
-                <span class="font-bold text-slate-800 group-hover:text-sky-700 group-hover:underline truncate leading-tight" style="font-size: var(--gantt-font-px, 12px);">${m.name}</span>
+                <span class="member-row-label font-bold text-slate-800 group-hover:text-sky-700 group-hover:underline truncate leading-tight" style="font-size: var(--gantt-font-px, 12px);">${m.name}</span>
               </button>
               <button onclick="openEditMemberModal('${m.id}')" title="編輯成員資料" class="text-slate-300 hover:text-sky-600 p-0.5 no-print shrink-0">
                 <i data-lucide="edit-2" class="w-3 h-3"></i>
@@ -2382,12 +2709,12 @@ function doPost(e) {
             </div>
 
             <!-- 右側時間軸甘特軌道 -->
-            <div class="relative w-full" style="height: var(--gantt-row-h, 34px);">
+            <div data-gantt-track="${m.id}" class="relative w-full" style="height: var(--gantt-row-h, 34px);">
               <!-- 底層背景網格 (部分人員活動僅高亮有參與的成員格) -->
               <div class="grid w-full h-full" style="grid-template-columns: repeat(${allDays.length}, minmax(var(--gantt-col-min, 28px), 1fr));">
         `;
 
-        allDays.forEach(d => {
+        allDays.forEach((d, dayIdx) => {
           const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
           const isHoliday = !!d.holiday;
           const memberCes = d.companyEvents.filter(ce => isMemberInCompanyEvent(ce, m.id));
@@ -2396,10 +2723,12 @@ function doPost(e) {
           const isToday = (d.dateStr === todayStr);
 
           let cellBg = "bg-white";
-          let cellTitle = "";
+          const wk = ['日','一','二','三','四','五','六'][d.dayOfWeek];
+          let cellTitleParts = [`${m.name} × ${d.month}/${d.day}(${wk})`];
           if (hasMemberCe) {
-            cellTitle = memberCes.map(c => `${c.name}${c.scope === 'partial' ? ' (部分人員活動)' : ' (全體活動)'}`).join('、');
+            cellTitleParts.push(memberCes.map(c => `${c.name}${c.scope === 'partial' ? ' (部分人員活動)' : ' (全體活動)'}`).join('、'));
           }
+          cellTitleParts.push('單擊釘選十字線 · 雙擊快速新增排程');
 
           if (isToday) cellBg = "bg-sky-100/90 border-x-2 border-sky-500/80 z-0";
           else if (isHoliday) cellBg = "bg-rose-50/60";
@@ -2407,7 +2736,7 @@ function doPost(e) {
           else if (hasMemberCe) cellBg = "bg-purple-50/70 border-x border-purple-200/50";
           else if (isWeekend) cellBg = "bg-slate-100/50";
 
-          rowsHtml += `<div ${cellTitle ? `title="${m.name} ｜ ${cellTitle.replace(/"/g, '&quot;')}"` : ''} class="border-r border-slate-200/80 h-full ${cellBg}"></div>`;
+          rowsHtml += `<div data-gantt-col="${dayIdx}" data-gantt-cell="${m.id}:${dayIdx}" title="${cellTitleParts.join(' ｜ ').replace(/"/g, '&quot;')}" class="border-r border-slate-200/80 h-full ${cellBg}"></div>`;
         });
 
         rowsHtml += `
@@ -2560,6 +2889,7 @@ function doPost(e) {
       });
 
       container.innerHTML = headerHtml + rowsHtml;
+      rebuildGanttCrosshairCache(allDays);
 
       // 渲染底部說明列：同時列出國定假日（點擊可修改）與公司/部分人員活動（點擊可編輯）
       const currentHolidays = allDays.filter(d => d.holiday).map(d => d.holiday);
