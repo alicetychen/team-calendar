@@ -99,7 +99,7 @@
     }
     /* 時程總覽：人員 × 日期 十字型指引 (Crosshair Guide) 樣式 */
     .gantt-crosshair-enabled [data-gantt-cell] {
-      cursor: crosshair;
+      cursor: default;
     }
     .xhair-col-active {
       position: relative;
@@ -108,42 +108,42 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-color: rgba(14, 165, 233, 0.14);
-      border-left: 1.5px solid rgba(2, 132, 199, 0.75);
-      border-right: 1.5px solid rgba(2, 132, 199, 0.75);
+      background-color: rgba(56, 189, 248, 0.065);
+      border-left: 1px solid rgba(56, 189, 248, 0.24);
+      border-right: 1px solid rgba(56, 189, 248, 0.24);
       pointer-events: none;
       z-index: 5;
     }
     .xhair-header-active {
-      background-color: #bae6fd !important;
-      color: #0c4a6e !important;
-      box-shadow: inset 0 0 0 2px #0284c7 !important;
+      background-color: #f0f9ff !important;
+      color: #0369a1 !important;
+      box-shadow: inset 0 0 0 1.5px rgba(56, 189, 248, 0.65) !important;
       z-index: 25 !important;
       position: relative;
     }
     .xhair-header-active.is-today-header {
       background-color: #0284c7 !important;
       color: #ffffff !important;
-      box-shadow: inset 0 0 0 2px #fde047 !important;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75) !important;
     }
     /* 橫向整條光帶：透過軌道偽元素覆蓋於所有白色/週末/假日底格上方，確保整條橫線清晰不斷裂 */
     .xhair-row-active [data-gantt-track]::after {
       content: '';
       position: absolute;
       inset: 0;
-      background-color: rgba(14, 165, 233, 0.14);
-      border-top: 1.5px solid rgba(2, 132, 199, 0.75);
-      border-bottom: 1.5px solid rgba(2, 132, 199, 0.75);
+      background-color: rgba(56, 189, 248, 0.065);
+      border-top: 1px solid rgba(56, 189, 248, 0.24);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
       pointer-events: none;
       z-index: 6;
     }
     .xhair-name-active {
-      background-color: #e0f2fe !important;
-      box-shadow: inset 4px 0 0 #0284c7, inset 0 1.5px 0 rgba(2, 132, 199, 0.75), inset 0 -1.5px 0 rgba(2, 132, 199, 0.75) !important;
+      background-color: #f0f9ff !important;
+      box-shadow: inset 3px 0 0 #38bdf8, inset 0 1px 0 rgba(56, 189, 248, 0.25), inset 0 -1px 0 rgba(56, 189, 248, 0.25) !important;
     }
     .xhair-name-active .member-row-label {
       color: #0369a1 !important;
-      font-weight: 900 !important;
+      font-weight: 800 !important;
     }
     /* 十字交會中心格強化聚焦框 */
     .xhair-cell-focus {
@@ -153,8 +153,8 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-color: rgba(2, 132, 199, 0.22);
-      box-shadow: inset 0 0 0 2px #0369a1;
+      background-color: rgba(56, 189, 248, 0.13);
+      box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.45);
       pointer-events: none;
       z-index: 8;
     }
@@ -185,7 +185,7 @@
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.3</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.4</span>
           </div>
         </div>
 
@@ -529,7 +529,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.3</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.4</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
