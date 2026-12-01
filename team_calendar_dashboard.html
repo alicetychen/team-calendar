@@ -185,7 +185,7 @@
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.5</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.6</span>
           </div>
         </div>
 
@@ -529,7 +529,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.5</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.6</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
@@ -915,19 +915,22 @@
           <form id="companyEventForm" onsubmit="saveCompanyEvent(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
             <input type="hidden" id="formCompanyEventId">
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <div class="sm:col-span-5">
-                <label class="block font-semibold text-slate-700 mb-1">活動名稱 *</label>
-                <input type="text" id="companyEventFormName" required placeholder="例：12/7 Team Building、專案工作坊" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+            <div class="space-y-1">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-5">
+                  <label class="block font-semibold text-slate-700 mb-1 whitespace-nowrap">活動名稱 *</label>
+                  <input type="text" id="companyEventFormName" required placeholder="例：12/7 Team Building、專案工作坊" class="w-full h-[34px] bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block font-semibold text-slate-700 mb-1 whitespace-nowrap">甘特圖縮寫</label>
+                  <input type="text" id="companyEventFormShortCode" maxlength="2" placeholder="活 / T" class="w-full h-[34px] bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-purple-900 font-mono font-extrabold text-xs text-center focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block font-semibold text-slate-700 mb-1 whitespace-nowrap">備註說明 / 地點</label>
+                  <input type="text" id="companyEventFormNote" placeholder="例：總部會議室、線上參與" class="w-full h-[34px] bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
               </div>
-              <div class="sm:col-span-3">
-                <label class="block font-semibold text-slate-700 mb-1">甘特圖縮寫 <span class="text-[10px] text-slate-400 font-normal">(留空：全員=活 / 部分=T)</span></label>
-                <input type="text" id="companyEventFormShortCode" maxlength="2" placeholder="活 / T" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-purple-900 font-mono font-extrabold text-xs text-center focus:ring-2 focus:ring-purple-500 focus:outline-none">
-              </div>
-              <div class="sm:col-span-4">
-                <label class="block font-semibold text-slate-700 mb-1">備註說明 / 地點</label>
-                <input type="text" id="companyEventFormNote" placeholder="例：總部會議室、線上參與" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
-              </div>
+              <div class="text-[10px] text-slate-400 font-medium">💡 甘特圖縮寫留空時自動顯示：全體活動「活」、部分人員活動「T」（最多可自訂 2 字）。</div>
             </div>
 
             <!-- 互動式月曆點選活動日期區間 -->
@@ -1434,11 +1437,11 @@ function doPost(e) {
         mutated = true;
       }
 
-      // 協助將日期字串標準化為 YYYY-MM-DD (相容 2027-1-15 或前後空白)
+      // 協助將日期字串標準化為 YYYY-MM-DD (相容 2027-1-15、含時間戳記或前後空白)
       const normIsoDate = (raw) => {
         if (!raw || typeof raw !== 'string') return '';
         const s = raw.trim().replace(/\//g, '-');
-        const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
         if (!m) return s;
         return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
       };
@@ -1867,7 +1870,13 @@ function doPost(e) {
 
       const ganttContainer = document.getElementById('ganttTimelineContainer');
       if (ganttContainer) {
-        ganttContainer.style.minWidth = `${Math.round(1080 * scale)}px`;
+        const nameColPx = ganttUIPrefs.nameColWidth || (window.innerWidth >= 640 ? 152 : 138);
+        const daysCount = (typeof ganttCrosshairCache !== 'undefined' && ganttCrosshairCache.days && ganttCrosshairCache.days.length > 0)
+          ? ganttCrosshairCache.days.length
+          : 62;
+        const exactTotalW = nameColPx + daysCount * colMin;
+        ganttContainer.style.minWidth = `${exactTotalW}px`;
+        ganttContainer.style.width = `${exactTotalW}px`;
       }
 
       const scrollWrap = document.getElementById('ganttScrollWrapper');
@@ -2033,12 +2042,18 @@ function doPost(e) {
       const headerEl = ganttCrosshairCache.headerNodes[colIdx];
       if (scrollWrap && headerEl) {
         const nameColW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--name-col-w')) || 152;
-        const wrapRect = scrollWrap.getBoundingClientRect();
-        const headerRect = headerEl.getBoundingClientRect();
-        const visibleTrackW = Math.max(120, wrapRect.width - nameColW);
-        const targetOffsetInWrap = (headerRect.left - wrapRect.left) + scrollWrap.scrollLeft;
-        const nextScrollLeft = Math.max(0, targetOffsetInWrap - nameColW - (visibleTrackW / 2) + (headerRect.width / 2));
+        const wrapW = scrollWrap.clientWidth || scrollWrap.getBoundingClientRect().width;
+        const visibleTrackW = Math.max(120, wrapW - nameColW);
+        const colW = headerEl.offsetWidth || 28;
+        const targetX = colIdx * colW;
+        const nextScrollLeft = Math.max(0, targetX - (visibleTrackW / 2) + (colW / 2));
         scrollWrap.scrollTo({ left: nextScrollLeft, behavior: 'smooth' });
+
+        // 於目標日期表頭加上短暫柔和外環提示，方便視覺鎖定
+        headerEl.classList.add('ring-2', 'ring-purple-500');
+        setTimeout(() => {
+          headerEl.classList.remove('ring-2', 'ring-purple-500');
+        }, 2000);
       }
 
       if (ganttUIPrefs.crosshairEnabled !== false && !ganttPinnedCrosshair) {
@@ -2590,23 +2605,31 @@ function doPost(e) {
         });
       }
 
+      // 精準設定甘特圖外層總寬度，避免雙月 60+ 天超過 1080/1200px 時右側區間遭裁切或錯位
+      const scale = (ganttUIPrefs.zoomPercent || 100) / 100;
+      const colMinPx = Math.max(20, Math.round(28 * scale));
+      const nameColPx = ganttUIPrefs.nameColWidth || (window.innerWidth >= 640 ? 152 : 138);
+      const exactTotalWidth = nameColPx + allDays.length * colMinPx;
+      container.style.minWidth = `${exactTotalWidth}px`;
+      container.style.width = `${exactTotalWidth}px`;
+
       const gridColsExpr = `var(--name-col-w, 152px) repeat(${allDays.length}, minmax(var(--gantt-col-min, 28px), 1fr))`;
 
       // 1. 固定置頂表頭群組 (Sticky Top Header：垂直捲動時年月與日期表頭固定在最上方)
       let headerHtml = `<div class="sticky top-0 z-30 bg-white shadow-2xs">`;
 
-      // 第一層：年月分區
+      // 第一層：年月分區 (內嵌 sticky 月份標題，向左或向右捲動時皆可清晰辨識月份)
       headerHtml += `
         <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
           <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative flex items-center px-2 text-[10px] font-bold text-slate-400 select-none" style="height:24px;">
             <span class="truncate">人員 (點擊看狀況)</span>
             <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
           </div>
-          <div style="grid-column: span ${daysInM1} / span ${daysInM1}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-slate-200 flex items-center justify-center">
-            ${y1} 年 ${m1 + 1} 月
+          <div style="grid-column: span ${daysInM1} / span ${daysInM1}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-1 border-r border-slate-200 flex items-center justify-start">
+            <span class="sticky left-[calc(var(--name-col-w,152px)+12px)] px-2 whitespace-nowrap">${y1} 年 ${m1 + 1} 月</span>
           </div>
-          <div style="grid-column: span ${daysInM2} / span ${daysInM2}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-slate-200 flex items-center justify-center">
-            ${y2} 年 ${m2 + 1} 月
+          <div style="grid-column: span ${daysInM2} / span ${daysInM2}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-1 border-r border-slate-200 flex items-center justify-start">
+            <span class="sticky left-[calc(var(--name-col-w,152px)+12px)] px-2 whitespace-nowrap">${y2} 年 ${m2 + 1} 月</span>
           </div>
         </div>
 
