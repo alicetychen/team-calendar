@@ -102,12 +102,21 @@
       cursor: crosshair;
     }
     .xhair-col-active {
-      background-image: linear-gradient(rgba(14, 165, 233, 0.10), rgba(14, 165, 233, 0.10)) !important;
-      box-shadow: inset 1px 0 0 rgba(2, 132, 199, 0.38), inset -1px 0 0 rgba(2, 132, 199, 0.38);
+      position: relative;
+    }
+    .xhair-col-active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(14, 165, 233, 0.14);
+      border-left: 1.5px solid rgba(2, 132, 199, 0.75);
+      border-right: 1.5px solid rgba(2, 132, 199, 0.75);
+      pointer-events: none;
+      z-index: 5;
     }
     .xhair-header-active {
-      background-color: #e0f2fe !important;
-      color: #0369a1 !important;
+      background-color: #bae6fd !important;
+      color: #0c4a6e !important;
       box-shadow: inset 0 0 0 2px #0284c7 !important;
       z-index: 25 !important;
       position: relative;
@@ -117,23 +126,37 @@
       color: #ffffff !important;
       box-shadow: inset 0 0 0 2px #fde047 !important;
     }
-    .xhair-row-active {
-      background-image: linear-gradient(rgba(14, 165, 233, 0.08), rgba(14, 165, 233, 0.08));
-      box-shadow: inset 0 1px 0 rgba(2, 132, 199, 0.38), inset 0 -1px 0 rgba(2, 132, 199, 0.38);
+    /* 橫向整條光帶：透過軌道偽元素覆蓋於所有白色/週末/假日底格上方，確保整條橫線清晰不斷裂 */
+    .xhair-row-active [data-gantt-track]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(14, 165, 233, 0.14);
+      border-top: 1.5px solid rgba(2, 132, 199, 0.75);
+      border-bottom: 1.5px solid rgba(2, 132, 199, 0.75);
+      pointer-events: none;
+      z-index: 6;
     }
     .xhair-name-active {
       background-color: #e0f2fe !important;
-      box-shadow: inset 4px 0 0 #0284c7, inset 0 1px 0 rgba(2, 132, 199, 0.3), inset 0 -1px 0 rgba(2, 132, 199, 0.3) !important;
+      box-shadow: inset 4px 0 0 #0284c7, inset 0 1.5px 0 rgba(2, 132, 199, 0.75), inset 0 -1.5px 0 rgba(2, 132, 199, 0.75) !important;
     }
     .xhair-name-active .member-row-label {
       color: #0369a1 !important;
       font-weight: 900 !important;
     }
+    /* 十字交會中心格強化聚焦框 */
     .xhair-cell-focus {
-      background-color: rgba(14, 165, 233, 0.22) !important;
-      box-shadow: inset 0 0 0 2px #0284c7 !important;
       position: relative;
-      z-index: 5;
+    }
+    .xhair-cell-focus::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(2, 132, 199, 0.22);
+      box-shadow: inset 0 0 0 2px #0369a1;
+      pointer-events: none;
+      z-index: 8;
     }
     .xhair-pinned-badge {
       animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -162,7 +185,7 @@
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.1</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.2</span>
           </div>
         </div>
 
@@ -506,7 +529,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.1</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.2</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
@@ -2005,8 +2028,8 @@ function doPost(e) {
       }
 
       const wk = dayObj ? ['日','一','二','三','四','五','六'][dayObj.dayOfWeek] : '';
-      const dateLabel = dayObj ? `${String(dayObj.month).padStart(2,'0')}/${String(dayObj.day).padStart(2,'0')}(${wk})` : '—';
-      const nameLabel = memberObj ? memberObj.name : '整欄檢視';
+      const dateLabel = dayObj ? `📅 ${String(dayObj.month).padStart(2,'0')}/${String(dayObj.day).padStart(2,'0')}(${wk})` : '橫列指引中';
+      const nameLabel = memberObj ? memberObj.name : '直欄指引中';
       const isPinned = !!ganttPinnedCrosshair;
 
       box.innerHTML = `
