@@ -185,7 +185,7 @@
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight whitespace-nowrap">DC 團隊行事曆</h1>
-            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">V1.1.7</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">V1.1.8</span>
           </div>
         </div>
 
@@ -428,10 +428,10 @@
     </section>
 
     <!-- 區塊二：【下半部雙卡片】（假別明細 ＋ 人力重疊分析） -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 lg:gap-6 items-start">
+    <section class="grid grid-cols-1 min-[960px]:grid-cols-12 gap-4 xl:gap-6 items-start">
       
       <!-- 左卡片：【假別明細】 (Leave & Trip Details) -->
-      <div class="xl:col-span-6 2xl:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
+      <div class="min-[960px]:col-span-6 xl:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
         <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
           <div>
             <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 whitespace-nowrap">
@@ -460,14 +460,14 @@
         </div>
 
         <div class="overflow-x-auto overflow-y-auto touch-scroll max-h-[380px] custom-scrollbar flex-1">
-          <table class="w-full min-w-[500px] text-left text-xs">
+          <table class="w-full min-w-[440px] text-left text-xs">
             <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500 font-bold z-10 h-9">
               <tr>
-                <th class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">姓名</th>
-                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">類別</th>
-                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">期間</th>
-                <th class="py-2.5 px-2.5 sm:px-3 text-center whitespace-nowrap" title="實際工作日天數（已扣除週末與國定假日）">工作日</th>
-                <th class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap no-print">操作</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">姓名</th>
+                <th class="py-2.5 px-2 whitespace-nowrap">類別</th>
+                <th class="py-2.5 px-2 whitespace-nowrap">期間</th>
+                <th class="py-2.5 px-2 text-center whitespace-nowrap" title="實際工作日天數（已扣除週末與國定假日）">工作日</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap no-print">操作</th>
               </tr>
             </thead>
             <tbody id="leaveDetailTableBody" class="divide-y divide-slate-100 text-slate-700">
@@ -478,7 +478,7 @@
       </div>
 
       <!-- 右卡片：【人力重疊】 (Coverage & Overlap Notice) -->
-      <div class="xl:col-span-6 2xl:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
+      <div class="min-[960px]:col-span-6 xl:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
         <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 min-h-[56px]">
           <div>
             <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 whitespace-nowrap">
@@ -506,14 +506,14 @@
         </div>
 
         <div class="overflow-x-auto overflow-y-auto touch-scroll max-h-[380px] custom-scrollbar flex-1">
-          <table class="w-full min-w-[540px] text-left text-xs">
+          <table class="w-full min-w-[500px] text-left text-xs">
             <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500 font-bold z-10 h-9">
               <tr>
-                <th class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">期間</th>
-                <th class="py-2.5 px-2.5 sm:px-3 text-center whitespace-nowrap">工作日</th>
-                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">不在人員</th>
-                <th class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">代理人</th>
-                <th class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap">狀況</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">期間</th>
+                <th class="py-2.5 px-2 text-center whitespace-nowrap">工作日</th>
+                <th class="py-2.5 px-2 whitespace-nowrap">不在人員</th>
+                <th class="py-2.5 px-2 whitespace-nowrap">代理人</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">狀況</th>
               </tr>
             </thead>
             <tbody id="overlapTableBody" class="divide-y divide-slate-100 text-slate-700">
@@ -529,7 +529,7 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.7</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.8</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
@@ -3112,7 +3112,7 @@ function doPost(e) {
         const periodStr = (ev.startDate === ev.endDate) ? startFormatted : `${startFormatted} － ${endFormatted}`;
 
         const actionCellHtml = `
-          <div class="inline-flex items-center justify-end gap-2.5 whitespace-nowrap">
+          <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
             <button onclick="editEvent('${ev.id}')" class="text-sky-600 hover:text-sky-800 font-bold whitespace-nowrap">編輯</button>
             <button onclick="deleteEvent('${ev.id}')" class="text-rose-600 hover:text-rose-800 font-bold whitespace-nowrap">刪除</button>
           </div>
@@ -3124,13 +3124,13 @@ function doPost(e) {
 
         return `
           <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-3.5 sm:px-4 whitespace-nowrap">${memberCellHtml}</td>
-            <td class="py-2.5 px-2.5 sm:px-3 whitespace-nowrap">
+            <td class="py-2.5 px-3 whitespace-nowrap">${memberCellHtml}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
               <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-bold border whitespace-nowrap ${badgeStyle}">${typeName}</span>
             </td>
-            <td class="py-2.5 px-2.5 sm:px-3 font-mono font-extrabold text-slate-700 whitespace-nowrap">${periodStr}</td>
-            <td class="py-2.5 px-2.5 sm:px-3 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${workDays}</td>
-            <td class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap no-print">
+            <td class="py-2.5 px-2 font-mono font-extrabold text-slate-700 whitespace-nowrap">${periodStr}</td>
+            <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${workDays}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap no-print">
               ${actionCellHtml}
             </td>
           </tr>
@@ -3337,13 +3337,13 @@ function doPost(e) {
 
         return `
           <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-3.5 sm:px-4 font-mono font-extrabold text-slate-800 whitespace-nowrap">${periodStr}</td>
-            <td class="py-2.5 px-2.5 sm:px-3 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${r.workDays}</td>
-            <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-700 text-[11px] min-w-[140px]">
+            <td class="py-2.5 px-3 font-mono font-extrabold text-slate-800 whitespace-nowrap">${periodStr}</td>
+            <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-600 whitespace-nowrap">${r.workDays}</td>
+            <td class="py-2.5 px-2 font-bold text-slate-700 text-[11px] min-w-[125px]">
               ${r.members}
             </td>
-            <td class="py-2.5 px-2.5 sm:px-3 text-[11px] whitespace-nowrap">${proxyCell}</td>
-            <td class="py-2.5 px-3.5 sm:px-4 text-right whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-2 text-[11px] whitespace-nowrap">${proxyCell}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
           </tr>
         `;
       }).join('');
