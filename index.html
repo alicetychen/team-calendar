@@ -54,11 +54,48 @@
     }
     :root {
       --name-col-w: 138px;
+      --gantt-row-h: 34px;
+      --gantt-bar-h: 22px;
+      --gantt-col-min: 28px;
+      --gantt-header-day-h: 34px;
+      --gantt-font-px: 11px;
     }
     @media (min-width: 640px) {
       :root {
         --name-col-w: 152px;
+        --gantt-font-px: 12px;
       }
+    }
+    .name-col-resizer {
+      position: absolute;
+      top: 0;
+      right: -3px;
+      width: 7px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 40;
+      user-select: none;
+    }
+    .name-col-resizer:hover::after,
+    .name-col-resizer.dragging::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 2px;
+      background-color: #0284c7;
+    }
+    .gantt-height-resizer {
+      cursor: ns-resize;
+      user-select: none;
+      touch-action: none;
+    }
+    .cal-day-btn {
+      transition: all 0.12s ease;
+    }
+    .cal-day-btn:hover:not(:disabled) {
+      transform: scale(1.06);
     }
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
@@ -73,18 +110,19 @@
 
   <!-- 頂部頁頭 (與圖片模板完美對齊的大標題與圖例列) -->
   <header class="bg-white border-b border-slate-200 pt-3.5 sm:pt-5 pb-2.5 sm:pb-3 px-3 sm:px-6 lg:px-8 shadow-xs">
-    <div class="max-w-[1560px] mx-auto space-y-3 sm:space-y-4">
+    <div id="headerInnerContainer" class="max-w-[1560px] mx-auto space-y-3 sm:space-y-4 transition-all duration-200">
       
       <!-- 主標題與右側區間標籤列 -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         <div>
           <div class="flex items-center space-x-2 sm:space-x-3">
             <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">DC 團隊行事曆</h1>
+            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">V1.1.0</span>
           </div>
         </div>
 
         <!-- 右側季度與日期標籤 ＋ 控制選單 (手機與平板自動自適應排列) -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 no-print">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
           <!-- 雲端同步 status 按鈕 -->
           <button onclick="openCloudSyncModal()" id="cloudStatusBtn" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] sm:text-xs font-bold rounded-lg border border-amber-300 transition-all">
             <i data-lucide="cloud" id="cloudStatusIcon" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
@@ -100,6 +138,12 @@
           <button onclick="openManageCompanyEventsModal()" id="btnManageCompanyEvents" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] sm:text-xs font-bold rounded-lg border border-purple-200 transition-colors whitespace-nowrap">
             <i data-lucide="building" class="w-3.5 h-3.5 text-purple-600 shrink-0"></i>
             <span>調整公司活動</span>
+          </button>
+
+          <!-- 國定假日手動管理按鈕 -->
+          <button onclick="openManageHolidaysModal()" id="btnManageHolidays" class="flex items-center space-x-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-bold rounded-lg border border-rose-200 transition-colors whitespace-nowrap">
+            <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
+            <span>調整國定假日</span>
           </button>
 
           <!-- 季度與日期區間顯示框 -->
@@ -156,8 +200,10 @@
           </button>
           
           <select id="yearSelect" onchange="onDateSelectorChange()" class="text-[11px] sm:text-xs font-extrabold bg-white text-slate-800 border border-slate-200 rounded px-1.5 sm:px-2 py-1 focus:ring-2 focus:ring-sky-500">
+            <option value="2025">2025 年</option>
             <option value="2026">2026 年</option>
             <option value="2027">2027 年</option>
+            <option value="2028">2028 年</option>
           </select>
 
           <select id="monthSelect" onchange="onDateSelectorChange()" class="text-[11px] sm:text-xs font-extrabold bg-white text-slate-800 border border-slate-200 rounded px-1.5 sm:px-2 py-1 focus:ring-2 focus:ring-sky-500">
@@ -228,18 +274,18 @@
   </header>
 
   <!-- 主內容容器 -->
-  <main class="max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3.5 pb-6 space-y-4 sm:space-y-5 flex-1 w-full">
+  <main id="mainContainer" class="max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3.5 pb-6 space-y-4 sm:space-y-5 flex-1 w-full transition-all duration-200">
 
     <!-- 區塊一：【時程總覽】卡片 (甘特圖 Gantt Timeline 視圖) -->
-    <section class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+    <section id="ganttCardSection" class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
       <!-- 卡片標頭 -->
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-        <div class="flex items-center space-x-3">
-          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+      <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mr-1">
             <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
             時程總覽
           </h3>
-          <!-- 新增行程按鈕 (已移動至時程總覽旁) -->
+          <!-- 新增行程按鈕 -->
           <button onclick="openModal()" id="btnAddEvent" class="flex items-center space-x-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-sm transition-all hover:scale-[1.02]">
             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
             <span>新增行程 / 請假</span>
@@ -248,19 +294,61 @@
             <i data-lucide="flag" class="w-3.5 h-3.5 text-purple-600"></i>
             <span>公司活動設定</span>
           </button>
+          <button onclick="openManageHolidaysModal()" class="flex items-center space-x-1.5 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg border border-rose-200 transition-all">
+            <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-rose-600"></i>
+            <span class="hidden sm:inline">國定假日設定</span>
+            <span class="sm:hidden">假日</span>
+          </button>
         </div>
-        <span class="text-[11px] text-slate-400 font-medium">橫向可捲動 ⇄</span>
+
+        <!-- 右側：總覽大小縮放與版面調整控制列 -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
+          <!-- 比例縮放按鈕組 -->
+          <div class="flex items-center bg-white border border-slate-200 rounded-lg px-1 py-0.5 shadow-2xs" title="調整時程總覽顯示大小（列高、格子與字體）">
+            <span class="text-[10px] text-slate-400 font-bold px-1 hidden md:inline">大小</span>
+            <button type="button" onclick="adjustGanttZoom(-1)" class="p-1 text-slate-600 hover:text-sky-700 hover:bg-slate-100 rounded transition-colors" title="縮小總覽">
+              <i data-lucide="minus" class="w-3 h-3"></i>
+            </button>
+            <button type="button" onclick="resetGanttZoom()" id="ganttZoomLabel" class="px-1.5 text-[11px] font-mono font-extrabold text-slate-700 hover:text-sky-700 min-w-[40px] text-center" title="點擊還原 100%">
+              100%
+            </button>
+            <button type="button" onclick="adjustGanttZoom(1)" class="p-1 text-slate-600 hover:text-sky-700 hover:bg-slate-100 rounded transition-colors" title="放大總覽">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <!-- 寬版滿版切換 -->
+          <button type="button" onclick="toggleFullWidthLayout()" id="btnToggleFullWidth" class="flex items-center space-x-1 px-2 py-1 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors" title="切換滿版全寬或標準寬度">
+            <i data-lucide="maximize-2" id="fullWidthIcon" class="w-3 h-3 text-sky-600"></i>
+            <span id="fullWidthBtnText" class="hidden sm:inline">展開滿版</span>
+          </button>
+
+          <!-- 重設所有自訂長寬尺寸 -->
+          <button type="button" onclick="resetAllGanttDimensions()" id="btnResetGanttSize" class="hidden items-center space-x-1 px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold rounded-lg border border-sky-200 transition-colors" title="重設姓名欄寬、總覽高度與縮放比例">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>重設尺寸</span>
+          </button>
+
+          <span class="text-[11px] text-slate-400 font-medium hidden xl:inline">點姓名看狀況 · 橫向可捲動 ⇄</span>
+        </div>
       </div>
 
-      <!-- 可橫向捲動的甘特圖容器 -->
-      <div class="overflow-x-auto touch-scroll custom-scrollbar px-2.5 pt-2 pb-3 sm:px-4 sm:pt-2.5 sm:pb-3.5">
-        <div id="ganttTimelineContainer" class="min-w-[1200px]">
-          <!-- 甘特圖動態生成 (完美還原範本模板風格) -->
+      <!-- 可橫向與縱向捲動的甘特圖容器 -->
+      <div id="ganttScrollWrapper" class="overflow-x-auto overflow-y-auto touch-scroll custom-scrollbar px-2.5 pt-1.5 pb-2 sm:px-4 sm:pt-2 sm:pb-2.5 relative">
+        <div id="ganttTimelineContainer" class="min-w-[1080px]">
+          <!-- 甘特圖動態生成 -->
         </div>
       </div>
 
-      <!-- 卡片底部國定假日說明列表 -->
-      <div id="holidayLegendFooter" class="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+      <!-- 底部可上下拖曳調整總覽高度把手 -->
+      <div id="ganttHeightResizer" ondblclick="clearGanttCustomHeight()" title="按住上下拖曳可自由調整時程總覽高度（雙擊恢復自動完整高度）" class="gantt-height-resizer no-print bg-slate-50/90 hover:bg-sky-50 border-t border-slate-100 py-1 flex items-center justify-center gap-2 transition-colors group">
+        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors"></span>
+        <span id="ganttHeightHintText" class="text-[10px] text-slate-400 group-hover:text-sky-700 font-bold select-none">↕ 拖曳調整總覽高度（亦可拖曳姓名欄右緣調整欄寬）</span>
+        <span class="w-8 h-1 rounded-full bg-slate-300 group-hover:bg-sky-500 transition-colors"></span>
+      </div>
+
+      <!-- 卡片底部國定假日與活動說明列表 -->
+      <div id="holidayLegendFooter" class="px-5 py-2.5 bg-slate-50 border-t border-slate-200/70 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
         <!-- 動態載入當前區間國定假日提示 -->
       </div>
     </section>
@@ -367,13 +455,13 @@
 
   <!-- 頁腳 -->
   <footer class="text-center text-xs text-slate-400 py-4 no-print">
-    <p>DC Business Dept. ｜ 團隊行事曆</p>
+    <p>DC Business Dept. ｜ 團隊行事曆 V1.1.0</p>
   </footer>
 
   <!-- 彈出視窗 1：新增 / 編輯行程 (Event Modal) -->
   <div id="eventModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
         <h3 id="modalTitle" class="text-sm font-bold text-slate-900 flex items-center gap-2">
           <i data-lucide="edit-3" class="w-4 h-4 text-sky-600"></i>
           新增行程 / 請假記錄
@@ -383,53 +471,96 @@
         </button>
       </div>
 
-      <form id="eventForm" onsubmit="saveEvent(event)" class="p-5 space-y-3.5 text-xs">
+      <form id="eventForm" onsubmit="saveEvent(event)" class="p-5 space-y-3.5 text-xs overflow-y-auto custom-scrollbar">
         <input type="hidden" id="formEventId">
 
-        <!-- 成員選取 -->
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">團隊成員 *</label>
-          <select id="formMemberId" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <!-- 成員選項動態產生 -->
-          </select>
-        </div>
-
-        <!-- 類型選取 -->
+        <!-- 類型選取 (放最上方方便切換「活動/其他」時自動提示可選部分人員) -->
         <div>
           <label class="block font-semibold text-slate-700 mb-1">行程類型 *</label>
           <div class="grid grid-cols-4 gap-2">
             <label class="flex items-center space-x-1.5 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-sky-50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/50">
-              <input type="radio" name="formType" value="leave" checked class="text-sky-600 focus:ring-sky-500">
+              <input type="radio" name="formType" value="leave" checked onchange="onEventFormTypeChange()" class="text-sky-600 focus:ring-sky-500">
               <span class="font-bold text-slate-800">請假</span>
             </label>
             <label class="flex items-center space-x-1.5 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-emerald-50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50">
-              <input type="radio" name="formType" value="wfh" class="text-emerald-600 focus:ring-emerald-500">
+              <input type="radio" name="formType" value="wfh" onchange="onEventFormTypeChange()" class="text-emerald-600 focus:ring-emerald-500">
               <span class="font-bold text-slate-800">居家</span>
             </label>
             <label class="flex items-center space-x-1.5 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-amber-50 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/50">
-              <input type="radio" name="formType" value="trip" class="text-amber-600 focus:ring-amber-500">
+              <input type="radio" name="formType" value="trip" onchange="onEventFormTypeChange()" class="text-amber-600 focus:ring-amber-500">
               <span class="font-bold text-slate-800">出差</span>
             </label>
-            <label class="flex items-center space-x-1.5 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-indigo-50 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
-              <input type="radio" name="formType" value="event" class="text-indigo-600 focus:ring-indigo-500">
+            <label class="flex items-center space-x-1.5 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-purple-50 has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50/60">
+              <input type="radio" name="formType" value="event" onchange="onEventFormTypeChange()" class="text-purple-600 focus:ring-purple-500">
               <span class="font-bold text-slate-800">活動/其他</span>
             </label>
           </div>
         </div>
 
-        <!-- 日期範圍 -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">開始日期 *</label>
-            <input type="date" id="formStartDate" required onchange="onStartDateChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        <!-- 日期範圍 (採用互動式行事曆點選模式，避免純文字輸入) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">日期範圍 * <span class="text-[10px] text-slate-400 font-normal">（點擊展開月曆點選起迄日）</span></label>
+            <span id="eventFormDaysSummary" class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">共 1 天</span>
           </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">結束日期 *</label>
-            <input type="date" id="formEndDate" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
-          </div>
+          <input type="hidden" id="formStartDate" required>
+          <input type="hidden" id="formEndDate" required>
+
+          <button type="button" onclick="toggleInlineCalendar('eventCal')" class="w-full bg-slate-50 hover:bg-sky-50/60 border border-slate-200 hover:border-sky-400 rounded-xl px-3 py-2 flex items-center justify-between transition-all text-left">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="calendar-range" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              <div>
+                <div class="text-[10px] text-slate-400 font-bold">開始日期</div>
+                <div id="eventStartDisplay" class="font-mono font-extrabold text-slate-800 text-xs">2026-12-01</div>
+              </div>
+            </div>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400 font-bold">結束日期</div>
+              <div id="eventEndDisplay" class="font-mono font-extrabold text-slate-800 text-xs">2026-12-01</div>
+            </div>
+            <span class="text-[10px] text-sky-600 font-bold bg-white border border-sky-200 px-2 py-0.5 rounded-md ml-2">點選月曆</span>
+          </button>
+
+          <!-- 內嵌互動式點選月曆容器 -->
+          <div id="eventCalWrapper" class="hidden mt-2"></div>
         </div>
 
-        <!-- 時段設定 (可選整天或時段幾點到幾點模式) -->
+        <!-- 成員選取 (支援單一成員 與 多選部分人員，並附點選人員名稱出勤狀況指引) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-slate-700">團隊成員 *</label>
+            <div id="eventMemberModeTabs" class="flex items-center bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold">
+              <button type="button" id="btnEventSingleMode" onclick="setEventMemberSelectMode('single')" class="px-2 py-0.5 rounded-md bg-white text-sky-700 shadow-2xs transition-all">單一成員</button>
+              <button type="button" id="btnEventMultiMode" onclick="setEventMemberSelectMode('multi')" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition-all">多選部分人員</button>
+            </div>
+          </div>
+
+          <!-- 模式 A：單一成員下拉 -->
+          <div id="eventSingleMemberWrap">
+            <select id="formMemberId" onchange="onEventFormMemberChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <!-- 成員選項動態產生 -->
+            </select>
+          </div>
+
+          <!-- 模式 B：多選部分人員勾選清單 -->
+          <div id="eventMultiMemberWrap" class="hidden border border-slate-200 rounded-xl p-2.5 bg-slate-50/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-200/80">
+              <span class="text-[10px] text-slate-500 font-bold">💡 勾選參與人員；<b class="text-sky-700">點選人員名稱</b>可查看出勤狀況指引</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="toggleAllEventMultiMembers(true)" class="px-1.5 py-0.5 bg-white hover:bg-sky-50 border border-slate-200 rounded text-[10px] font-bold text-slate-700">全選</button>
+                <button type="button" onclick="toggleAllEventMultiMembers(false)" class="px-1.5 py-0.5 bg-white hover:bg-slate-100 border border-slate-200 rounded text-[10px] font-bold text-slate-500">清空</button>
+              </div>
+            </div>
+            <div id="eventMultiDeptButtons" class="flex flex-wrap gap-1"></div>
+            <div id="eventMultiMemberList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-0.5"></div>
+          </div>
+
+          <!-- 人員出勤狀況即時指引卡片 -->
+          <div id="eventFormAttendanceGuide" class="hidden"></div>
+        </div>
+
+        <!-- 時段設定 (24小時制，「時」與「分」分開設定，杜絕 AM/PM 原生輸入框) -->
         <div>
           <label class="block font-semibold text-slate-700 mb-1.5">時段設定 *</label>
           <div class="grid grid-cols-2 gap-2 mb-2">
@@ -439,30 +570,41 @@
             </label>
             <label class="flex items-center space-x-2 border border-slate-200 rounded-lg p-2 cursor-pointer hover:bg-sky-50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/60 transition-colors">
               <input type="radio" name="formTimeMode" value="timeRange" onchange="onTimeModeChange('timeRange')" class="text-sky-600 focus:ring-sky-500">
-              <span class="font-bold text-slate-800 text-xs">⏰ 指定時段 (幾點到幾點)</span>
+              <span class="font-bold text-slate-800 text-xs">⏰ 指定時段 (24小時制)</span>
             </label>
           </div>
 
-          <!-- 指定時段選擇區 (幾點到幾點) -->
+          <!-- 指定時段選擇區 (24 小時制：時、分獨立下拉選單) -->
           <div id="timeRangeContainer" class="hidden p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <div class="flex items-center space-x-2">
-              <div class="flex-1">
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">開始時間</label>
-                <input type="time" id="formStartTime" value="09:00" onchange="onStartTimeChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <input type="hidden" id="formStartTime" value="09:00">
+            <input type="hidden" id="formEndTime" value="18:00">
+
+            <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-center">
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">開始時間 (24H)</label>
+                <div class="flex items-center space-x-1">
+                  <select id="formStartHour" onchange="sync24HourSelects('start')" class="flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                  <span class="font-bold text-slate-500">:</span>
+                  <select id="formStartMinute" onchange="sync24HourSelects('start')" class="flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
               </div>
-              <span class="text-slate-400 font-bold text-xs mt-3.5">至</span>
-              <div class="flex-1">
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">結束時間</label>
-                <input type="time" id="formEndTime" value="18:00" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <div class="sm:col-span-1 text-center text-slate-400 font-bold text-xs sm:mt-4">至</div>
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">結束時間 (24H)</label>
+                <div class="flex items-center space-x-1">
+                  <select id="formEndHour" onchange="sync24HourSelects('end')" class="flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                  <span class="font-bold text-slate-500">:</span>
+                  <select id="formEndMinute" onchange="sync24HourSelects('end')" class="flex-1 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
               </div>
             </div>
 
             <!-- 常見快捷時段標籤 -->
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
               <span class="text-[10px] text-slate-400 font-bold shrink-0">快捷：</span>
-              <button type="button" onclick="setQuickTimeRange('09:00', '12:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">上午 (09-12)</button>
-              <button type="button" onclick="setQuickTimeRange('13:00', '18:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">下午 (13-18)</button>
-              <button type="button" onclick="setQuickTimeRange('14:00', '18:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">14:00後</button>
+              <button type="button" onclick="setQuickTimeRange('09:00', '12:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">上午 (09:00-12:00)</button>
+              <button type="button" onclick="setQuickTimeRange('13:00', '18:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">下午 (13:00-18:00)</button>
+              <button type="button" onclick="setQuickTimeRange('14:00', '18:00')" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10px] font-bold transition-colors">14:00-18:00</button>
             </div>
           </div>
 
@@ -472,8 +614,8 @@
 
         <!-- 備註說明 -->
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">事由 / 備註說明</label>
-          <textarea id="formNote" rows="2" placeholder="填寫事由或備註..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+          <label class="block font-semibold text-slate-700 mb-1">事由 / 活動名稱 / 備註說明</label>
+          <textarea id="formNote" rows="2" placeholder="填寫事由、活動名稱或備註..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
         </div>
 
         <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -645,14 +787,14 @@
 
   <!-- Modal 4：全團隊雲端自動同步設定 Modal -->
   
-  <!-- 彈出視窗 5：公司活動管理 (Company Events Modal) -->
+  <!-- 彈出視窗 5：公司活動管理 (Company Events Modal - 支援全體人員或指定部分人員) -->
   <div id="companyEventsModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden no-print">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
       <!-- Header -->
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-purple-50/50">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-purple-50/50 shrink-0">
         <h3 class="text-sm font-bold text-purple-900 flex items-center gap-2">
           <i data-lucide="building" class="w-4 h-4 text-purple-600"></i>
-          公司重要活動管理 (Company Events)
+          公司與團隊活動管理 (支援全體或指定部分人員)
         </h3>
         <button onclick="closeManageCompanyEventsModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -665,7 +807,7 @@
         <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 text-purple-900 flex items-start space-x-2.5">
           <i data-lucide="info" class="w-4 h-4 text-purple-600 shrink-0 mt-0.5"></i>
           <div class="text-[11px] leading-relaxed">
-            公司重要活動（如 Global Business Interlock、RBUSC in MHQ、Team Building 等）將以<b>專屬紫色整欄直向高亮</b>標記於甘特圖中，並於表頭與底部說明列清晰呈現。
+            活動可設為<b>「全體人員」</b>（整欄直向紫色高亮）或<b>「指定部分人員」</b>（例如 12/07 僅特定成員參與，甘特圖僅高亮所選人員並標示活動標籤）。設定人員時<b>點選人員名稱</b>即可檢視該員出勤狀況指引！
           </div>
         </div>
 
@@ -674,12 +816,12 @@
           <div class="flex items-center justify-between mb-2">
             <span class="font-extrabold text-slate-700 flex items-center gap-1.5">
               <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-purple-600"></i>
-              已設定之公司活動名單：
+              已設定之活動清單：
             </span>
             <span id="companyEventsCountBadge" class="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">共 0 項活動</span>
           </div>
 
-          <div id="companyEventsListContainer" class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1 border border-slate-100 rounded-lg p-2 bg-slate-50/50">
+          <div id="companyEventsListContainer" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar pr-1 border border-slate-100 rounded-lg p-2 bg-slate-50/50">
             <!-- 動態生成公司活動卡片 -->
           </div>
         </div>
@@ -689,7 +831,7 @@
           <div class="font-extrabold text-slate-800 mb-2 flex items-center justify-between">
             <span id="companyEventFormHeading" class="flex items-center gap-1.5 text-xs text-purple-900">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-purple-600"></i>
-              新增公司活動
+              新增公司 / 部分人員活動
             </span>
             <button type="button" id="btnCancelEditCompanyEvent" onclick="resetCompanyEventForm()" class="hidden text-[11px] text-slate-500 hover:text-slate-800 underline font-semibold">
               取消編輯 / 切換為新增
@@ -699,31 +841,93 @@
           <form id="companyEventForm" onsubmit="saveCompanyEvent(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
             <input type="hidden" id="formCompanyEventId">
 
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">活動名稱 *</label>
-              <input type="text" id="companyEventFormName" required placeholder="例：Global Business Interlock, RBUSC in MHQ" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">開始日期 *</label>
-                <input type="date" id="companyEventFormStartDate" required onchange="onCompanyEventStartDateChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <label class="block font-semibold text-slate-700 mb-1">活動名稱 *</label>
+                <input type="text" id="companyEventFormName" required placeholder="例：12/7 專案工作坊、Global Interlock" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">結束日期 *</label>
-                <input type="date" id="companyEventFormEndDate" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <label class="block font-semibold text-slate-700 mb-1">備註說明 / 地點</label>
+                <input type="text" id="companyEventFormNote" placeholder="例：總部會議室、線上參與" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
               </div>
             </div>
 
+            <!-- 互動式月曆點選活動日期區間 -->
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">備註說明 / 地點</label>
-              <input type="text" id="companyEventFormNote" placeholder="例：全球業務交流大會、總部實體會議" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-semibold text-slate-700">活動日期區間 * <span class="text-[10px] text-slate-400 font-normal">（點選月曆設定，自動檢查人員出勤）</span></label>
+                <span id="companyEventDaysSummary" class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">請點選日期</span>
+              </div>
+              <input type="hidden" id="companyEventFormStartDate" required>
+              <input type="hidden" id="companyEventFormEndDate" required>
+
+              <button type="button" onclick="toggleInlineCalendar('ceCal')" class="w-full bg-white hover:bg-purple-50/50 border border-slate-200 hover:border-purple-400 rounded-xl px-3 py-2 flex items-center justify-between transition-all text-left">
+                <div class="flex items-center space-x-2">
+                  <i data-lucide="calendar-range" class="w-4 h-4 text-purple-600 shrink-0"></i>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-bold">開始日期</div>
+                    <div id="ceStartDisplay" class="font-mono font-extrabold text-slate-800 text-xs">尚未選取</div>
+                  </div>
+                </div>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                <div class="text-right">
+                  <div class="text-[10px] text-slate-400 font-bold">結束日期</div>
+                  <div id="ceEndDisplay" class="font-mono font-extrabold text-slate-800 text-xs">尚未選取</div>
+                </div>
+                <span class="text-[10px] text-purple-700 font-bold bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md ml-2">點選月曆</span>
+              </button>
+
+              <div id="ceCalWrapper" class="hidden mt-2"></div>
+            </div>
+
+            <!-- 參與人員範圍：全體人員 vs 指定部分人員 -->
+            <div class="space-y-2">
+              <label class="block font-semibold text-slate-700">參與人員範圍 *</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center space-x-2 border border-slate-200 bg-white rounded-lg p-2 cursor-pointer hover:bg-purple-50/60 has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50 transition-colors">
+                  <input type="radio" name="companyEventScope" value="all" checked onchange="onCompanyEventScopeChange('all')" class="text-purple-600 focus:ring-purple-500">
+                  <div>
+                    <div class="font-extrabold text-slate-800 text-xs">🌐 全體人員參與</div>
+                    <div class="text-[10px] text-slate-400">整欄直向紫色高亮標記</div>
+                  </div>
+                </label>
+                <label class="flex items-center space-x-2 border border-slate-200 bg-white rounded-lg p-2 cursor-pointer hover:bg-purple-50/60 has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50 transition-colors">
+                  <input type="radio" name="companyEventScope" value="partial" onchange="onCompanyEventScopeChange('partial')" class="text-purple-600 focus:ring-purple-500">
+                  <div>
+                    <div class="font-extrabold text-slate-800 text-xs">👥 指定部分人員</div>
+                    <div class="text-[10px] text-slate-400">僅標記參與成員並顯示出勤狀態</div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- 指定部分人員選擇面板 -->
+              <div id="companyEventPartialPanel" class="hidden bg-white border border-purple-200 rounded-xl p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-100">
+                  <div class="flex items-center gap-1.5">
+                    <span id="ceSelectedMemberCount" class="text-[11px] font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">已選 0 人</span>
+                    <span class="text-[10px] text-slate-500 font-bold">💡 點選<b>「人員名稱」</b>即可查看該員出勤狀況指引</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="toggleAllCompanyEventMembers(true)" class="px-2 py-0.5 bg-slate-50 hover:bg-purple-50 text-slate-700 border border-slate-200 rounded text-[10px] font-bold">全選</button>
+                    <button type="button" onclick="toggleAllCompanyEventMembers(false)" class="px-2 py-0.5 bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-200 rounded text-[10px] font-bold">清空</button>
+                  </div>
+                </div>
+
+                <!-- 部門快選列 -->
+                <div id="companyEventDeptQuickBar" class="flex flex-wrap gap-1"></div>
+
+                <!-- 成員卡片網格 (左勾選、中點姓名看指引、右即時出勤徽章) -->
+                <div id="companyEventMemberGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto custom-scrollbar pr-0.5"></div>
+
+                <!-- 點選人員名稱後展開之「個人出勤狀況指引面板」 -->
+                <div id="companyEventMemberGuideBox" class="hidden"></div>
+              </div>
             </div>
 
             <div class="flex items-center justify-end space-x-2 pt-1">
               <button type="submit" id="btnSubmitCompanyEvent" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold shadow-xs transition-colors flex items-center gap-1">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                <span id="btnSubmitCompanyEventText">儲存公司活動</span>
+                <span id="btnSubmitCompanyEventText">儲存活動設定</span>
               </button>
             </div>
           </form>
@@ -731,10 +935,145 @@
       </div>
 
       <!-- Footer -->
-      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex justify-end">
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex justify-end shrink-0">
         <button onclick="closeManageCompanyEventsModal()" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition-colors">
           完成關閉
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈出視窗 6：國定假日手動修改與管理 (Holidays Management Modal) -->
+  <div id="holidaysModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-rose-50/60 shrink-0">
+        <h3 class="text-sm font-bold text-rose-900 flex items-center gap-2">
+          <i data-lucide="calendar-heart" class="w-4 h-4 text-rose-600"></i>
+          國定假日與彈性休假管理 (支援手動新增 / 修改 / 刪除)
+        </h3>
+        <button onclick="closeManageHolidaysModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-xs custom-scrollbar">
+        <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-rose-900 flex items-start space-x-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+          <div class="text-[11px] leading-relaxed">
+            可自由新增、修改或刪除各年度國定假日與彈性放假日（已修正 2027 春節預設自 <b>02/04 小年夜</b>起休）。修改後將<b>即時連動更新甘特圖、工作日計算與人力重疊分析</b>，並同步至雲端。
+          </div>
+        </div>
+
+        <!-- 年份篩選與還原預設 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5" id="holidayYearFilterTabs">
+            <button type="button" onclick="setHolidayModalYearFilter('2026')" class="px-2.5 py-1 rounded-lg font-bold border text-xs">2026 年</button>
+            <button type="button" onclick="setHolidayModalYearFilter('2027')" class="px-2.5 py-1 rounded-lg font-bold border text-xs">2027 年</button>
+            <button type="button" onclick="setHolidayModalYearFilter('all')" class="px-2.5 py-1 rounded-lg font-bold border text-xs">全部年份</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="holidaysCountBadge" class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">共 0 天</span>
+            <button type="button" onclick="restoreDefaultHolidaysForYear()" class="text-[11px] text-slate-500 hover:text-rose-700 underline font-semibold">
+              還原預設假日
+            </button>
+          </div>
+        </div>
+
+        <!-- 現有國定假日列表 -->
+        <div id="holidaysListContainer" class="space-y-1.5 max-h-52 overflow-y-auto custom-scrollbar pr-1 border border-slate-100 rounded-lg p-2 bg-slate-50/50">
+          <!-- 動態生成國定假日列 -->
+        </div>
+
+        <!-- 新增 / 修改國定假日表單 -->
+        <div class="border-t border-slate-200 pt-3">
+          <div class="font-extrabold text-slate-800 mb-2 flex items-center justify-between">
+            <span id="holidayFormHeading" class="flex items-center gap-1.5 text-xs text-rose-900">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-rose-600"></i>
+              新增國定假日 / 連假（可點選單日或連續多日區間）
+            </span>
+            <button type="button" id="btnCancelEditHoliday" onclick="resetHolidayForm()" class="hidden text-[11px] text-slate-500 hover:text-slate-800 underline font-semibold">
+              取消修改 / 切換為新增
+            </button>
+          </div>
+
+          <form id="holidayForm" onsubmit="saveHolidayForm(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <!-- 若編輯單筆假日，記錄原日期以便覆寫改期 -->
+            <input type="hidden" id="formHolidayOriginalDate">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">假日名稱 *</label>
+                <input type="text" id="holidayFormName" required placeholder="例：春節小年夜、彈性放假" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">備註說明</label>
+                <input type="text" id="holidayFormNote" placeholder="例：農曆春節連假、補假" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- 互動式點選月曆設定假日日期 -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-semibold text-slate-700">休假日期 * <span id="holidayDateModeHint" class="text-[10px] text-slate-400 font-normal">（點選月曆設定單日或連假起迄日）</span></label>
+                <span id="holidayDaysSummary" class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">請點選日期</span>
+              </div>
+              <input type="hidden" id="holidayFormStartDate" required>
+              <input type="hidden" id="holidayFormEndDate" required>
+
+              <button type="button" onclick="toggleInlineCalendar('holCal')" class="w-full bg-white hover:bg-rose-50/50 border border-slate-200 hover:border-rose-400 rounded-xl px-3 py-2 flex items-center justify-between transition-all text-left">
+                <div class="flex items-center space-x-2">
+                  <i data-lucide="calendar" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                  <div>
+                    <div class="text-[10px] text-slate-400 font-bold">開始日期</div>
+                    <div id="holStartDisplay" class="font-mono font-extrabold text-slate-800 text-xs">尚未選取</div>
+                  </div>
+                </div>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                <div class="text-right">
+                  <div class="text-[10px] text-slate-400 font-bold">結束日期</div>
+                  <div id="holEndDisplay" class="font-mono font-extrabold text-slate-800 text-xs">尚未選取</div>
+                </div>
+                <span class="text-[10px] text-rose-700 font-bold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md ml-2">點選月曆</span>
+              </button>
+
+              <div id="holCalWrapper" class="hidden mt-2"></div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-2 pt-1">
+              <button type="submit" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold shadow-xs transition-colors flex items-center gap-1">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span id="btnSubmitHolidayText">儲存國定假日</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex justify-end shrink-0">
+        <button onclick="closeManageHolidaysModal()" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition-colors">
+          完成關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈出視窗 7：點選人員名稱之「個人出勤狀況指引」視窗 (Member Attendance Guide Modal) -->
+  <div id="memberAttendanceModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden no-print" onclick="if(event.target===this) closeMemberAttendanceModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>
+          人員出勤狀況指引
+        </h3>
+        <button onclick="closeMemberAttendanceModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="memberAttendanceModalBody" class="p-5 overflow-y-auto custom-scrollbar text-xs space-y-4">
+        <!-- 動態渲染成員出勤狀況與近期明細 -->
+      </div>
+      <div id="memberAttendanceModalFooter" class="px-5 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <!-- 動態快捷操作按鈕 -->
       </div>
     </div>
   </div>
@@ -895,15 +1234,15 @@ function doPost(e) {
         { date: "2026-10-26", name: "光復節 (補假)", note: "國定假日補假" },
         { date: "2026-12-25", name: "行憲紀念日", note: "國定節日放假" },
 
-        // 2027 年國定假日
+        // 2027 年國定假日 (2/4 小年夜開始休假至 2/10 初五補假)
         { date: "2027-01-01", name: "元旦", note: "國定假日放假" },
-        { date: "2027-02-05", name: "春節小年夜", note: "農曆春節連假" },
-        { date: "2027-02-06", name: "農曆除夕", note: "農曆春節連假" },
-        { date: "2027-02-07", name: "春節初一", note: "農曆春節連假" },
-        { date: "2027-02-08", name: "春節初二", note: "農曆春節連假" },
-        { date: "2027-02-09", name: "春節初三", note: "農曆春節連假" },
-        { date: "2027-02-10", name: "春節初四", note: "農曆春節連假" },
-        { date: "2027-02-11", name: "春節初五 (補假)", note: "農曆春節連假" },
+        { date: "2027-02-04", name: "春節小年夜", note: "農曆春節彈性放假" },
+        { date: "2027-02-05", name: "農曆除夕", note: "農曆春節連假" },
+        { date: "2027-02-06", name: "春節初一", note: "農曆春節連假" },
+        { date: "2027-02-07", name: "春節初二", note: "農曆春節連假" },
+        { date: "2027-02-08", name: "春節初三", note: "農曆春節連假" },
+        { date: "2027-02-09", name: "春節初四 (補假)", note: "農曆春節連假補假" },
+        { date: "2027-02-10", name: "春節初五 (補假)", note: "農曆春節連假補假" },
         { date: "2027-02-28", name: "228和平紀念日", note: "國定假日" },
         { date: "2027-03-01", name: "228紀念日 (補假)", note: "2/28和平紀念日遇週日補假" },
         { date: "2027-04-04", name: "兒童節", note: "國定假日" },
@@ -954,66 +1293,135 @@ function doPost(e) {
     let activeDepartmentFilter = 'all';
     let activeMemberFilter = 'all';
 
+    // 時程總覽尺寸與顯示偏好狀態 (儲存於本機 localStorage)
+    const GANTT_ZOOM_STEPS = [75, 85, 100, 115, 130, 150];
+    let ganttUIPrefs = {
+      zoomPercent: 100,
+      nameColWidth: null,   // px，null 代表依螢幕預設
+      customHeight: null,   // px，null 代表自動完整高度
+      fullWidth: false
+    };
+
+    // 正規化與自動升級資料結構 (修正舊版 2027 春節誤植，且保留使用者手動修改之國定假日與部分人員活動)
+    function normalizeLoadedData(data) {
+      if (!data || typeof data !== 'object') return false;
+      let mutated = false;
+
+      // 1. 國定假日標準化與 2027 春節一次性自動修正
+      if (!Array.isArray(data.holidays)) {
+        data.holidays = JSON.parse(JSON.stringify(DEFAULT_DATA.holidays));
+        data.holidaysVersion = 2;
+        mutated = true;
+      } else if (!data.holidaysVersion || data.holidaysVersion < 2) {
+        // 偵測是否為舊版預設錯誤的 2027 春節 (2027-02-05 小年夜 ~ 2027-02-11 初五)
+        const hasOld2027Lny = data.holidays.some(h =>
+          (h.date === '2027-02-11' && (h.name || '').includes('春節')) ||
+          (h.date === '2027-02-05' && (h.name || '').includes('小年夜'))
+        );
+        if (hasOld2027Lny) {
+          const oldDates = new Set(['2027-02-05','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-02-10','2027-02-11']);
+          data.holidays = data.holidays.filter(h => !(oldDates.has(h.date) && ((h.name || '').includes('春節') || (h.name || '').includes('除夕'))));
+          const correct2027Lny = DEFAULT_DATA.holidays.filter(h => h.date >= '2027-02-04' && h.date <= '2027-02-10');
+          correct2027Lny.forEach(ch => {
+            if (!data.holidays.some(h => h.date === ch.date)) {
+              data.holidays.push({ ...ch });
+            }
+          });
+        }
+        // 僅在升級 v2 時補齊未曾建立過的預設假日，升級後完全尊重使用者手動增刪改
+        DEFAULT_DATA.holidays.forEach(dh => {
+          const isOldShiftedRange = (dh.date >= '2027-02-04' && dh.date <= '2027-02-11');
+          if (!isOldShiftedRange && !data.holidays.some(h => h.date === dh.date)) {
+            data.holidays.push({ ...dh });
+          }
+        });
+        data.holidays.sort((a, b) => a.date.localeCompare(b.date));
+        data.holidaysVersion = 2;
+        mutated = true;
+      }
+
+      // 2. 公司活動標準化 (支援 scope: 'all' | 'partial' 與 memberIds 陣列)
+      if (!Array.isArray(data.companyEvents)) {
+        data.companyEvents = JSON.parse(JSON.stringify(DEFAULT_DATA.companyEvents));
+        data.companyEventsInitialized = true;
+        mutated = true;
+      } else if (!data.companyEventsInitialized) {
+        DEFAULT_DATA.companyEvents.forEach(de => {
+          if (!data.companyEvents.some(e => e.name === de.name && e.startDate === de.startDate)) {
+            data.companyEvents.push({ ...de, scope: 'all', memberIds: [] });
+          }
+        });
+        data.companyEventsInitialized = true;
+        mutated = true;
+      }
+
+      data.companyEvents.forEach(ce => {
+        if (!ce.scope) {
+          ce.scope = (Array.isArray(ce.memberIds) && ce.memberIds.length > 0) ? 'partial' : 'all';
+        }
+        if (!Array.isArray(ce.memberIds)) {
+          ce.memberIds = [];
+        }
+      });
+
+      // 3. 舊資料中 memberId==='all' 的全團隊活動移轉至 companyEvents
+      if (data.events && Array.isArray(data.events)) {
+        const allEvs = data.events.filter(e => e.memberId === 'all');
+        if (allEvs.length > 0) {
+          allEvs.forEach(ae => {
+            if (!data.companyEvents.some(ce => ce.name === ae.note && ce.startDate === ae.startDate)) {
+              data.companyEvents.push({
+                id: "ce-" + ae.id,
+                name: ae.note || "公司活動",
+                startDate: ae.startDate,
+                endDate: ae.endDate,
+                note: ae.note || "",
+                scope: 'all',
+                memberIds: []
+              });
+            }
+          });
+          data.events = data.events.filter(e => e.memberId !== 'all');
+          mutated = true;
+        }
+      }
+
+      // 4. 成員欄位補齊
+      if (Array.isArray(data.members)) {
+        data.members.forEach(m => {
+          if (!m.org) m.org = m.dept || "DC Business Dept. / PPM Section";
+          if (!m.dept) m.dept = m.org;
+          if (!m.fullName) {
+            m.fullName = m.chineseName ? `${m.name} (${m.chineseName})` : m.name;
+          }
+          if (m.proxy === undefined) {
+            const defaultMember = DEFAULT_DATA.members.find(dm => dm.id === m.id);
+            m.proxy = defaultMember ? (defaultMember.proxy || '') : '';
+          }
+        });
+      }
+
+      return mutated;
+    }
+
     // 初始化存檔
     function initData() {
       const stored = localStorage.getItem('team_calendar_data_v4');
       if (stored) {
         try {
           currentData = JSON.parse(stored);
-          if (!currentData.holidays) {
-            currentData.holidays = DEFAULT_DATA.holidays;
-          } else {
-            // 自動補全/同步全月份國定假日
-            DEFAULT_DATA.holidays.forEach(dh => {
-              if (!currentData.holidays.some(h => h.date === dh.date)) {
-                currentData.holidays.push(dh);
-              }
-            });
+          const changed = normalizeLoadedData(currentData);
+          if (changed) {
+            localStorage.setItem('team_calendar_data_v4', JSON.stringify(currentData));
           }
-
-          if (!currentData.companyEvents) {
-            currentData.companyEvents = JSON.parse(JSON.stringify(DEFAULT_DATA.companyEvents));
-          } else {
-            DEFAULT_DATA.companyEvents.forEach(de => {
-              if (!currentData.companyEvents.some(e => e.name === de.name && e.startDate === de.startDate)) {
-                currentData.companyEvents.push(de);
-              }
-            });
-          }
-
-          // 同時確保舊資料中 memberId==='all' 的全團隊活動被移轉至 companyEvents，避免在個人甘特中重複顯示
-          if (currentData.events && Array.isArray(currentData.events)) {
-            const allEvs = currentData.events.filter(e => e.memberId === 'all');
-            allEvs.forEach(ae => {
-              if (!currentData.companyEvents.some(ce => ce.name === ae.note && ce.startDate === ae.startDate)) {
-                currentData.companyEvents.push({
-                  id: "ce-" + ae.id,
-                  name: ae.note || "公司活動",
-                  startDate: ae.startDate,
-                  endDate: ae.endDate,
-                  note: ae.note || ""
-                });
-              }
-            });
-            currentData.events = currentData.events.filter(e => e.memberId !== 'all');
-          }
-          currentData.members.forEach(m => {
-            if (!m.org) m.org = m.dept || "DC Business Dept. / PPM Section";
-            if (!m.dept) m.dept = m.org;
-            if (!m.fullName) {
-              m.fullName = m.chineseName ? `${m.name} (${m.chineseName})` : m.name;
-            }
-            if (m.proxy === undefined) {
-              const defaultMember = DEFAULT_DATA.members.find(dm => dm.id === m.id);
-              m.proxy = defaultMember ? (defaultMember.proxy || '') : '';
-            }
-          });
         } catch (e) {
           console.error("解析存檔失敗，還原預設資料", e);
           currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          normalizeLoadedData(currentData);
         }
       } else {
         currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        normalizeLoadedData(currentData);
       }
     }
 
@@ -1047,11 +1455,12 @@ function doPost(e) {
     function isAnyModalOpen() {
       const modalIds = [
         'eventModal',
-        'memberModal',
+        'memberEditModal',
         'manageMembersModal',
-        'batchDeptModal',
         'cloudSyncModal',
-        'companyEventsModal'
+        'companyEventsModal',
+        'holidaysModal',
+        'memberAttendanceModal'
       ];
       return modalIds.some(id => {
         const el = document.getElementById(id);
@@ -1130,13 +1539,17 @@ function doPost(e) {
         const data = await response.json();
 
         if (data && data.members && Array.isArray(data.members) && data.events && Array.isArray(data.events)) {
-          // 比對雲端資料是否有變更
+          // 正規化雲端資料（自動修正舊版 2027 春節預設錯誤，並相容部分人員活動）
+          const migrated = normalizeLoadedData(data);
           const newDataStr = JSON.stringify(data);
           const oldDataStr = JSON.stringify(currentData);
           if (newDataStr !== oldDataStr) {
             currentData = data;
             localStorage.setItem('team_calendar_data_v4', newDataStr);
             refreshAll();
+          }
+          if (migrated) {
+            pushDataToCloudSilently();
           }
           const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           updateCloudStatusUI('synced', `🟢 雲端已同步 (${nowStr})`);
@@ -1182,14 +1595,12 @@ function doPost(e) {
 
     function openCloudSyncModal() {
       document.getElementById('cloudApiUrlInput').value = cloudApiUrl;
-      document.getElementById('cloudSyncModal',
-        'companyEventsModal').classList.remove('hidden');
+      document.getElementById('cloudSyncModal').classList.remove('hidden');
       lucide.createIcons();
     }
 
     function closeCloudSyncModal() {
-      document.getElementById('cloudSyncModal',
-        'companyEventsModal').classList.add('hidden');
+      document.getElementById('cloudSyncModal').classList.add('hidden');
     }
 
     async function saveCloudApiUrl() {
@@ -1266,7 +1677,10 @@ function doPost(e) {
     // 初次載入
     window.addEventListener('DOMContentLoaded', () => {
       initData();
+      init24HourTimeSelects();
+      initGanttResizeSystem();
       
+      ensureYearOptionExists(currentYear);
       document.getElementById('yearSelect').value = currentYear;
       document.getElementById('monthSelect').value = currentMonth;
 
@@ -1287,6 +1701,8 @@ function doPost(e) {
     // 重新繪製畫面
     function refreshAll() {
       updateAdminLockUI();
+      ensureYearOptionExists(currentYear);
+      applyGanttUIPrefsToDOM();
       renderHeaderInfo();
       populateDepartmentSelectOptions();
       renderMemberSelectOptions();
@@ -1295,6 +1711,232 @@ function doPost(e) {
       renderLeaveDetailTable();
       renderOverlapTable();
       lucide.createIcons();
+    }
+
+    // 確保年份下拉選單包含目標年份
+    function ensureYearOptionExists(yr) {
+      const sel = document.getElementById('yearSelect');
+      if (!sel) return;
+      const str = String(yr);
+      if (!Array.from(sel.options).some(o => o.value === str)) {
+        const opt = document.createElement('option');
+        opt.value = str;
+        opt.textContent = `${str} 年`;
+        sel.appendChild(opt);
+      }
+    }
+
+    // ==========================================
+    // 時程總覽尺寸縮放、滿版切換與拖曳調整大小系統
+    // ==========================================
+    function initGanttResizeSystem() {
+      try {
+        const saved = localStorage.getItem('team_calendar_ui_prefs');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          ganttUIPrefs = { ...ganttUIPrefs, ...parsed };
+        }
+      } catch (e) {}
+      applyGanttUIPrefsToDOM();
+      bindGanttHeightDragHandle();
+    }
+
+    function saveGanttUIPrefs() {
+      localStorage.setItem('team_calendar_ui_prefs', JSON.stringify(ganttUIPrefs));
+    }
+
+    function applyGanttUIPrefsToDOM() {
+      const root = document.documentElement;
+      const scale = (ganttUIPrefs.zoomPercent || 100) / 100;
+
+      const rowH = Math.round(34 * scale);
+      const barH = Math.round(22 * scale);
+      const colMin = Math.max(20, Math.round(28 * scale));
+      const headerDayH = Math.round(34 * scale);
+      const fontPx = Math.max(9.5, +(11.5 * scale).toFixed(1));
+
+      root.style.setProperty('--gantt-row-h', `${rowH}px`);
+      root.style.setProperty('--gantt-bar-h', `${barH}px`);
+      root.style.setProperty('--gantt-col-min', `${colMin}px`);
+      root.style.setProperty('--gantt-header-day-h', `${headerDayH}px`);
+      root.style.setProperty('--gantt-font-px', `${fontPx}px`);
+
+      if (ganttUIPrefs.nameColWidth) {
+        root.style.setProperty('--name-col-w', `${ganttUIPrefs.nameColWidth}px`);
+      } else {
+        root.style.removeProperty('--name-col-w');
+      }
+
+      const ganttContainer = document.getElementById('ganttTimelineContainer');
+      if (ganttContainer) {
+        ganttContainer.style.minWidth = `${Math.round(1080 * scale)}px`;
+      }
+
+      const scrollWrap = document.getElementById('ganttScrollWrapper');
+      const hintText = document.getElementById('ganttHeightHintText');
+      if (scrollWrap) {
+        if (ganttUIPrefs.customHeight) {
+          scrollWrap.style.maxHeight = `${ganttUIPrefs.customHeight}px`;
+          scrollWrap.style.height = `${ganttUIPrefs.customHeight}px`;
+          if (hintText) hintText.innerText = `↕ 目前總覽高度 ${ganttUIPrefs.customHeight}px（上下拖曳調整，雙擊恢復自動高度）`;
+        } else {
+          scrollWrap.style.maxHeight = '';
+          scrollWrap.style.height = '';
+          if (hintText) hintText.innerText = '↕ 拖曳調整總覽高度（亦可拖曳姓名欄右緣調整欄寬）';
+        }
+      }
+
+      const zoomLbl = document.getElementById('ganttZoomLabel');
+      if (zoomLbl) zoomLbl.innerText = `${ganttUIPrefs.zoomPercent || 100}%`;
+
+      // 滿版寬度切換
+      const headerInner = document.getElementById('headerInnerContainer');
+      const mainContainer = document.getElementById('mainContainer');
+      const fullBtnText = document.getElementById('fullWidthBtnText');
+      const fullIcon = document.getElementById('fullWidthIcon');
+      if (headerInner && mainContainer) {
+        if (ganttUIPrefs.fullWidth) {
+          headerInner.classList.remove('max-w-[1560px]');
+          headerInner.classList.add('max-w-full');
+          mainContainer.classList.remove('max-w-[1560px]');
+          mainContainer.classList.add('max-w-full');
+          if (fullBtnText) fullBtnText.innerText = '標準寬度';
+          if (fullIcon) fullIcon.setAttribute('data-lucide', 'minimize-2');
+        } else {
+          headerInner.classList.add('max-w-[1560px]');
+          headerInner.classList.remove('max-w-full');
+          mainContainer.classList.add('max-w-[1560px]');
+          mainContainer.classList.remove('max-w-full');
+          if (fullBtnText) fullBtnText.innerText = '展開滿版';
+          if (fullIcon) fullIcon.setAttribute('data-lucide', 'maximize-2');
+        }
+      }
+
+      // 判斷是否顯示「重設尺寸」按鈕
+      const resetBtn = document.getElementById('btnResetGanttSize');
+      if (resetBtn) {
+        const isCustomized = (ganttUIPrefs.zoomPercent !== 100) || !!ganttUIPrefs.nameColWidth || !!ganttUIPrefs.customHeight;
+        if (isCustomized) {
+          resetBtn.classList.remove('hidden');
+          resetBtn.classList.add('flex');
+        } else {
+          resetBtn.classList.add('hidden');
+          resetBtn.classList.remove('flex');
+        }
+      }
+    }
+
+    function adjustGanttZoom(stepDelta) {
+      let curIdx = GANTT_ZOOM_STEPS.indexOf(ganttUIPrefs.zoomPercent || 100);
+      if (curIdx === -1) curIdx = 2;
+      const nextIdx = Math.max(0, Math.min(GANTT_ZOOM_STEPS.length - 1, curIdx + stepDelta));
+      ganttUIPrefs.zoomPercent = GANTT_ZOOM_STEPS[nextIdx];
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+      renderGanttTimeline();
+      lucide.createIcons();
+    }
+
+    function resetGanttZoom() {
+      ganttUIPrefs.zoomPercent = 100;
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+      renderGanttTimeline();
+      lucide.createIcons();
+    }
+
+    function toggleFullWidthLayout() {
+      ganttUIPrefs.fullWidth = !ganttUIPrefs.fullWidth;
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+      lucide.createIcons();
+    }
+
+    function clearGanttCustomHeight() {
+      ganttUIPrefs.customHeight = null;
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+    }
+
+    function resetAllGanttDimensions() {
+      ganttUIPrefs.zoomPercent = 100;
+      ganttUIPrefs.nameColWidth = null;
+      ganttUIPrefs.customHeight = null;
+      saveGanttUIPrefs();
+      applyGanttUIPrefsToDOM();
+      renderGanttTimeline();
+      lucide.createIcons();
+    }
+
+    // 綁定甘特圖底部高度上下拖曳把手
+    function bindGanttHeightDragHandle() {
+      const handle = document.getElementById('ganttHeightResizer');
+      const scrollWrap = document.getElementById('ganttScrollWrapper');
+      if (!handle || !scrollWrap) return;
+
+      const onStart = (e) => {
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const startHeight = scrollWrap.getBoundingClientRect().height;
+        document.body.style.userSelect = 'none';
+
+        const onMove = (ev) => {
+          if (ev.cancelable) ev.preventDefault();
+          const curY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+          const nextH = Math.max(170, Math.min(900, Math.round(startHeight + (curY - clientY))));
+          ganttUIPrefs.customHeight = nextH;
+          applyGanttUIPrefsToDOM();
+        };
+
+        const onEnd = () => {
+          document.body.style.userSelect = '';
+          saveGanttUIPrefs();
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onEnd);
+          window.removeEventListener('touchmove', onMove);
+          window.removeEventListener('touchend', onEnd);
+        };
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+      };
+
+      handle.addEventListener('mousedown', onStart);
+      handle.addEventListener('touchstart', onStart, { passive: true });
+    }
+
+    // 左側姓名欄寬度左右拖曳調整
+    function startNameColResize(e) {
+      e.stopPropagation();
+      const startX = e.touches ? e.touches[0].clientX : e.clientX;
+      const resizerEl = e.currentTarget;
+      if (resizerEl) resizerEl.classList.add('dragging');
+      const currentComputed = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--name-col-w')) || 152;
+      document.body.style.userSelect = 'none';
+
+      const onMove = (ev) => {
+        if (ev.cancelable) ev.preventDefault();
+        const curX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const nextW = Math.max(105, Math.min(300, Math.round(currentComputed + (curX - startX))));
+        ganttUIPrefs.nameColWidth = nextW;
+        applyGanttUIPrefsToDOM();
+      };
+
+      const onEnd = () => {
+        if (resizerEl) resizerEl.classList.remove('dragging');
+        document.body.style.userSelect = '';
+        saveGanttUIPrefs();
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onEnd);
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
     }
 
     // 工具函式
@@ -1309,9 +1951,40 @@ function doPost(e) {
       return currentData.holidays.find(h => h.date === dateStr);
     }
 
+    // 取得單日所有公司 / 部分人員活動陣列
+    function getCompanyEventsOnDate(dateStr) {
+      if (!currentData.companyEvents) return [];
+      return currentData.companyEvents.filter(e => dateStr >= e.startDate && dateStr <= e.endDate);
+    }
+
     function getCompanyEvent(dateStr) {
-      if (!currentData.companyEvents) return null;
-      return currentData.companyEvents.find(e => dateStr >= e.startDate && dateStr <= e.endDate);
+      const list = getCompanyEventsOnDate(dateStr);
+      return list.length > 0 ? list[0] : null;
+    }
+
+    // 判斷特定成員是否屬於某項公司活動的參與人員
+    function isMemberInCompanyEvent(ce, memberId) {
+      if (!ce) return false;
+      if (!ce.scope || ce.scope === 'all') return true;
+      return Array.isArray(ce.memberIds) && ce.memberIds.includes(memberId);
+    }
+
+    // 取得活動參與人員名稱摘要
+    function getCompanyEventScopeSummary(ce) {
+      if (!ce || !ce.scope || ce.scope === 'all') {
+        return { isPartial: false, badgeText: '全體人員', namesText: '全體人員' };
+      }
+      const ids = Array.isArray(ce.memberIds) ? ce.memberIds : [];
+      const names = ids.map(id => {
+        const m = currentData.members.find(x => x.id === id);
+        return m ? m.name : null;
+      }).filter(Boolean);
+      return {
+        isPartial: true,
+        count: names.length,
+        badgeText: `部分人員 (${names.length}人)`,
+        namesText: names.length > 0 ? names.join('、') : '尚未指定人員'
+      };
     }
 
     function getCompanyEventsInRange(startRangeStr, endRangeStr) {
@@ -1487,17 +2160,21 @@ function doPost(e) {
 
     function populateMemberSelectOptions() {
       const select = document.getElementById('formMemberId');
-      let html = `<option value="all">🌟 全員 / 團隊活動 (All Members)</option>`;
+      if (!select) return;
+      let html = '';
       currentData.members.forEach(m => {
-        html += `<option value="${m.id}">${m.name} (${m.chineseName}) - ${m.role}</option>`;
+        const cn = m.chineseName ? ` (${m.chineseName})` : '';
+        html += `<option value="${m.id}">${m.name}${cn} - ${m.role}</option>`;
       });
+      html += `<option value="all">🌟 全體成員 (建立全員公司活動)</option>`;
       select.innerHTML = html;
     }
 
-    // 核心 1：【時程總覽】甘特圖 (精緻縮小左上角單元格，修復年月跨欄對齊，醒目標註今天)
+    // 核心 1：【時程總覽】甘特圖 (支援縮放調整大小、拖曳欄寬/高度、部分人員活動分人顯示、點姓名看出勤指引)
     function renderGanttTimeline() {
       const container = document.getElementById('ganttTimelineContainer');
       const footer = document.getElementById('holidayLegendFooter');
+      if (!container || !footer) return;
       
       const todayStr = formatDateStr(SYSTEM_TODAY.getFullYear(), SYSTEM_TODAY.getMonth(), SYSTEM_TODAY.getDate());
 
@@ -1509,11 +2186,12 @@ function doPost(e) {
       const y2 = m1 === 11 ? y1 + 1 : y1;
       const daysInM2 = new Date(y2, m2 + 1, 0).getDate();
 
-      // 建構所有日期陣列 (含國定假日與公司活動)
+      // 建構所有日期陣列 (含國定假日與當日所有全體/部分人員活動)
       const allDays = [];
       for (let d = 1; d <= daysInM1; d++) {
         const dStr = formatDateStr(y1, m1, d);
         const dt = new Date(y1, m1, d);
+        const ces = getCompanyEventsOnDate(dStr);
         allDays.push({
           dateStr: dStr,
           year: y1,
@@ -1522,13 +2200,15 @@ function doPost(e) {
           day: d,
           dayOfWeek: dt.getDay(),
           holiday: getHoliday(dStr),
-          companyEvent: getCompanyEvent(dStr)
+          companyEvents: ces,
+          companyEvent: ces[0] || null
         });
       }
 
       for (let d = 1; d <= daysInM2; d++) {
         const dStr = formatDateStr(y2, m2, d);
         const dt = new Date(y2, m2, d);
+        const ces = getCompanyEventsOnDate(dStr);
         allDays.push({
           dateStr: dStr,
           year: y2,
@@ -1537,58 +2217,81 @@ function doPost(e) {
           day: d,
           dayOfWeek: dt.getDay(),
           holiday: getHoliday(dStr),
-          companyEvent: getCompanyEvent(dStr)
+          companyEvents: ces,
+          companyEvent: ces[0] || null
         });
       }
 
-      // 1. 雙層頂部表頭 Header (Month row & Day row) - 響應式名稱欄寬度
-      let headerHtml = `
-        <div class="grid border-b border-slate-200" style="grid-template-columns: var(--name-col-w, 138px) repeat(${allDays.length}, minmax(28px, 1fr));">
-          <!-- 左上角空白欄 -->
-          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-30 shadow-2xs" style="height:24px;"></div>
-          
-          <!-- 第一層：年月分區 -->
-          <div style="grid-column: span ${daysInM1} / span ${daysInM1}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-b border-slate-200 flex items-center justify-center">
+      const gridColsExpr = `var(--name-col-w, 152px) repeat(${allDays.length}, minmax(var(--gantt-col-min, 28px), 1fr))`;
+
+      // 1. 固定置頂表頭群組 (Sticky Top Header：垂直捲動時年月與日期表頭固定在最上方)
+      let headerHtml = `<div class="sticky top-0 z-30 bg-white shadow-2xs">`;
+
+      // 第一層：年月分區
+      headerHtml += `
+        <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
+          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative flex items-center px-2 text-[10px] font-bold text-slate-400 select-none" style="height:24px;">
+            <span class="truncate">人員 (點擊看狀況)</span>
+            <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
+          </div>
+          <div style="grid-column: span ${daysInM1} / span ${daysInM1}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-slate-200 flex items-center justify-center">
             ${y1} 年 ${m1 + 1} 月
           </div>
-          <div style="grid-column: span ${daysInM2} / span ${daysInM2}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-b border-slate-200 flex items-center justify-center">
+          <div style="grid-column: span ${daysInM2} / span ${daysInM2}; height:24px;" class="bg-slate-50 font-extrabold text-xs sm:text-sm text-slate-700 px-2 border-r border-slate-200 flex items-center justify-center">
             ${y2} 年 ${m2 + 1} 月
           </div>
         </div>
 
-        <!-- 第二層：日期與星期 (標註國定假日與公司活動) -->
-        <div class="grid border-b border-slate-200" style="grid-template-columns: var(--name-col-w, 138px) repeat(${allDays.length}, minmax(28px, 1fr));">
-          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-30" style="height:34px;"></div>
+        <!-- 第二層：日期與星期 (標註國定假日與全體/部分人員活動) -->
+        <div class="grid border-b border-slate-200" style="grid-template-columns: ${gridColsExpr};">
+          <div class="bg-slate-50 border-r border-slate-200 sticky left-0 z-40 relative" style="height: var(--gantt-header-day-h, 34px);">
+            <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)" title="按住左右拖曳可調整人員姓名欄寬度"></div>
+          </div>
       `;
 
       allDays.forEach(d => {
         const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
         const isHoliday = !!d.holiday;
-        const isCompanyEvent = !!d.companyEvent;
+        const hasAnyCe = d.companyEvents.length > 0;
+        const hasAllCe = d.companyEvents.some(ce => !ce.scope || ce.scope === 'all');
         const isToday = (d.dateStr === todayStr);
 
         let colBg = "bg-white text-slate-700";
         let dotHtml = "";
-        let tooltipText = "";
+        let tooltipParts = [];
+
+        if (isToday) tooltipParts.push("今天 (Today)");
+        if (isHoliday) tooltipParts.push(`國定假日：${d.holiday.name}（點擊底部標籤可修改）`);
+        if (hasAnyCe) {
+          d.companyEvents.forEach(ce => {
+            const sum = getCompanyEventScopeSummary(ce);
+            tooltipParts.push(`活動：${ce.name} [${sum.badgeText}${sum.isPartial ? '：' + sum.namesText : ''}]`);
+          });
+        }
 
         if (isToday) {
           colBg = "bg-sky-600 text-white font-extrabold shadow-sm ring-2 ring-sky-600 z-10 rounded-t relative";
-          tooltipText = "今天 (Today)";
         } else if (isHoliday) {
-          colBg = "bg-rose-100/80 text-rose-700 font-extrabold";
-          dotHtml = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 ml-0.5" title="國定假日: ' + d.holiday.name + '"></span>';
-          tooltipText = `國定假日: ${d.holiday.name}`;
-        } else if (isCompanyEvent) {
-          colBg = "bg-purple-100 text-purple-900 font-extrabold";
-          dotHtml = '<span class="w-1.5 h-1.5 rounded-full bg-purple-600 ml-0.5" title="公司活動: ' + d.companyEvent.name + '"></span>';
-          tooltipText = `公司活動: ${d.companyEvent.name}${d.companyEvent.note ? ' (' + d.companyEvent.note + ')' : ''}`;
+          colBg = "bg-rose-100/80 text-rose-700 font-extrabold cursor-pointer hover:bg-rose-200/70";
+          dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 ml-0.5"></span>`;
+        } else if (hasAllCe) {
+          colBg = "bg-purple-100 text-purple-900 font-extrabold cursor-pointer hover:bg-purple-200/70";
+          dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-purple-600 ml-0.5"></span>`;
+        } else if (hasAnyCe) {
+          // 部分人員活動：柔和紫底與雙環圓點
+          colBg = "bg-purple-50 text-purple-800 font-extrabold cursor-pointer hover:bg-purple-100";
+          dotHtml = `<span class="w-1.5 h-1.5 rounded-full border border-purple-600 bg-purple-200 ml-0.5"></span>`;
         } else if (isWeekend) {
           colBg = "bg-slate-100/90 text-slate-400";
         }
 
+        const headerClickAttr = isHoliday
+          ? `onclick="openManageHolidaysModal('${d.dateStr}')"`
+          : (hasAnyCe ? `onclick="openManageCompanyEventsModal('${d.companyEvents[0].id}')"` : '');
+
         headerHtml += `
-          <div title="${tooltipText}" style="height:34px;" class="px-0 text-center border-r border-slate-200 select-none ${colBg} flex flex-col items-center justify-center">
-            <div class="font-extrabold text-[13px] leading-none flex items-center justify-center space-x-0.5">
+          <div ${headerClickAttr} title="${tooltipParts.join(' ｜ ').replace(/"/g, '&quot;')}" style="height: var(--gantt-header-day-h, 34px);" class="px-0 text-center border-r border-slate-200 select-none ${colBg} flex flex-col items-center justify-center">
+            <div class="font-extrabold leading-none flex items-center justify-center space-x-0.5" style="font-size: var(--gantt-font-px, 12px);">
               <span>${d.day}</span>
               ${dotHtml}
             </div>
@@ -1598,7 +2301,50 @@ function doPost(e) {
       });
       headerHtml += `</div>`;
 
-      // 2. 成員排程網格與長 Bar 軌道 (Gantt Rows) - 緊湊高度調整
+      // 第三層：專用「假日 / 活動」提示列
+      headerHtml += `
+        <div class="grid border-b border-slate-200 h-5" style="grid-template-columns: ${gridColsExpr};">
+          <div class="px-2 bg-slate-50 font-bold text-[10px] text-slate-500 border-r border-slate-200 sticky left-0 z-40 flex items-center truncate relative">
+            <span>假日 / 活動</span>
+            <div class="name-col-resizer no-print" onmousedown="startNameColResize(event)" ontouchstart="startNameColResize(event)"></div>
+          </div>
+      `;
+      allDays.forEach(d => {
+        const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
+        const isHoliday = !!d.holiday;
+        const hasAnyCe = d.companyEvents.length > 0;
+        const hasAllCe = d.companyEvents.some(ce => !ce.scope || ce.scope === 'all');
+        const isToday = (d.dateStr === todayStr);
+
+        let bg = "bg-white";
+        let dot = "";
+
+        if (isToday) {
+          bg = "bg-sky-500";
+        } else if (isHoliday) {
+          bg = "bg-rose-100/70 cursor-pointer";
+          dot = `<span onclick="openManageHolidaysModal('${d.dateStr}')" class="w-1.5 h-1.5 rounded-full bg-rose-600" title="國定假日: ${d.holiday.name}（點擊可手動修改）"></span>`;
+        } else if (hasAllCe) {
+          const ceNames = d.companyEvents.map(c => c.name).join('、');
+          bg = "bg-purple-100/80 cursor-pointer";
+          dot = `<span onclick="openManageCompanyEventsModal('${d.companyEvents[0].id}')" class="w-1.5 h-1.5 rounded-full bg-purple-600" title="全體活動: ${ceNames}"></span>`;
+        } else if (hasAnyCe) {
+          const ceDesc = d.companyEvents.map(c => `${c.name} (${getCompanyEventScopeSummary(c).badgeText})`).join('、');
+          bg = "bg-purple-50/90 cursor-pointer";
+          dot = `<span onclick="openManageCompanyEventsModal('${d.companyEvents[0].id}')" class="w-2 h-2 rounded-full border-2 border-purple-600 bg-white" title="部分人員活動: ${ceDesc}"></span>`;
+        } else if (isWeekend) {
+          bg = "bg-slate-100/70";
+        }
+
+        headerHtml += `
+          <div class="border-r border-slate-200 ${bg} flex items-center justify-center">
+            ${dot}
+          </div>
+        `;
+      });
+      headerHtml += `</div></div>`; // 結束 sticky header 群組
+
+      // 2. 成員排程網格與長 Bar 軌道 (Gantt Rows)
       let displayMembers = currentData.members;
       if (activeDepartmentFilter !== 'all') {
         displayMembers = displayMembers.filter(m => (m.org || m.dept || '').includes(activeDepartmentFilter));
@@ -1608,95 +2354,124 @@ function doPost(e) {
       }
 
       let rowsHtml = '';
+      const startRangeStr = allDays[0].dateStr;
+      const endRangeStr = allDays[allDays.length - 1].dateStr;
+      const rangeCompanyEvents = getCompanyEventsInRange(startRangeStr, endRangeStr);
 
-      // 專用「假日 / 公司活動」提示列 (置頂於第一個成員前)
-      rowsHtml += `
-        <div class="grid border-b border-slate-200 h-5" style="grid-template-columns: var(--name-col-w, 138px) repeat(${allDays.length}, minmax(28px, 1fr));">
-          <div class="px-2 bg-slate-50 font-bold text-[10px] text-slate-500 border-r border-slate-200 sticky left-0 z-20 shadow-xs flex items-center truncate">
-            假日 / 活動
-          </div>
-      `;
-      allDays.forEach(d => {
-        const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
-        const isHoliday = !!d.holiday;
-        const isCompanyEvent = !!d.companyEvent;
-        const isToday = (d.dateStr === todayStr);
-
-        let bg = "bg-white";
-        let dot = "";
-
-        if (isToday) {
-          bg = "bg-sky-500";
-          dot = "";
-        } else if (isHoliday) {
-          bg = "bg-rose-100/70";
-          dot = `<span class="w-1.5 h-1.5 rounded-full bg-rose-600" title="國定假日: ${d.holiday.name}"></span>`;
-        } else if (isCompanyEvent) {
-          bg = "bg-purple-100/80";
-          dot = `<span class="w-1.5 h-1.5 rounded-full bg-purple-600" title="公司活動: ${d.companyEvent.name}"></span>`;
-        } else if (isWeekend) {
-          bg = "bg-slate-100/70";
-        }
-
-        rowsHtml += `
-          <div class="border-r border-slate-200 ${bg} flex items-center justify-center">
-            ${dot}
-          </div>
-        `;
-      });
-      rowsHtml += `</div>`;
-
-      // 逐成員渲染列 (高度由 h-10 縮小至 h-[34px]，讓成員清單間距更緊湊)
       displayMembers.forEach(m => {
-        const startRangeStr = allDays[0].dateStr;
-        const endRangeStr = allDays[allDays.length - 1].dateStr;
-
         const memberEvents = currentData.events.filter(e => {
           const matchMember = (e.memberId === m.id || e.memberId === 'all');
           const inRange = !(e.endDate < startRangeStr || e.startDate > endRangeStr);
           return matchMember && inRange;
         });
 
+        // 找出此成員參與之「指定部分人員活動」
+        const memberPartialCompanyEvents = rangeCompanyEvents.filter(ce => ce.scope === 'partial' && isMemberInCompanyEvent(ce, m.id));
+
         rowsHtml += `
-          <div class="grid relative border-b border-slate-200 h-[34px]" style="grid-template-columns: var(--name-col-w, 138px) 1fr;">
-            <!-- 固定成員姓名欄 (縮小間距，自適應字體) -->
-            <div class="px-2 bg-white border-r border-slate-200 flex items-center justify-between sticky left-0 z-20 shadow-xs h-[34px]">
-              <div class="min-w-0 flex-1 pr-1">
-                <div class="font-bold text-[11px] sm:text-xs text-slate-800 truncate leading-tight" title="${m.name}${m.chineseName ? ' (' + m.chineseName + ')' : ''}">${m.name}</div>
-              </div>
-              <button onclick="openEditMemberModal('${m.id}')" title="編輯成員" class="text-slate-300 hover:text-sky-600 p-0.5 no-print shrink-0">
+          <div class="grid relative border-b border-slate-200" style="grid-template-columns: var(--name-col-w, 152px) 1fr; height: var(--gantt-row-h, 34px);">
+            <!-- 固定成員姓名欄 (點擊姓名彈出該人員出勤狀況指引) -->
+            <div class="px-2 bg-white border-r border-slate-200 flex items-center justify-between sticky left-0 z-20 shadow-xs" style="height: var(--gantt-row-h, 34px);">
+              <button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="min-w-0 flex-1 pr-1 flex items-center space-x-1.5 text-left group focus:outline-none" title="點擊查看 ${m.name}${m.chineseName ? ' (' + m.chineseName + ')' : ''} 的出勤狀況指引">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${m.color || '#3b82f6'}"></span>
+                <span class="font-bold text-slate-800 group-hover:text-sky-700 group-hover:underline truncate leading-tight" style="font-size: var(--gantt-font-px, 12px);">${m.name}</span>
+              </button>
+              <button onclick="openEditMemberModal('${m.id}')" title="編輯成員資料" class="text-slate-300 hover:text-sky-600 p-0.5 no-print shrink-0">
                 <i data-lucide="edit-2" class="w-3 h-3"></i>
               </button>
             </div>
 
             <!-- 右側時間軸甘特軌道 -->
-            <div class="relative w-full h-[34px]">
-              <!-- 底層背景網格 (週末灰底、國定假粉紅底、公司活動紫底、今天藍底直向高亮) -->
-              <div class="grid w-full h-full" style="grid-template-columns: repeat(${allDays.length}, minmax(28px, 1fr));">
+            <div class="relative w-full" style="height: var(--gantt-row-h, 34px);">
+              <!-- 底層背景網格 (部分人員活動僅高亮有參與的成員格) -->
+              <div class="grid w-full h-full" style="grid-template-columns: repeat(${allDays.length}, minmax(var(--gantt-col-min, 28px), 1fr));">
         `;
 
         allDays.forEach(d => {
           const isWeekend = (d.dayOfWeek === 0 || d.dayOfWeek === 6);
           const isHoliday = !!d.holiday;
-          const isCompanyEvent = !!d.companyEvent;
+          const memberCes = d.companyEvents.filter(ce => isMemberInCompanyEvent(ce, m.id));
+          const hasMemberCe = memberCes.length > 0;
+          const hasPartialForMember = memberCes.some(ce => ce.scope === 'partial');
           const isToday = (d.dateStr === todayStr);
 
           let cellBg = "bg-white";
+          let cellTitle = "";
+          if (hasMemberCe) {
+            cellTitle = memberCes.map(c => `${c.name}${c.scope === 'partial' ? ' (部分人員活動)' : ' (全體活動)'}`).join('、');
+          }
+
           if (isToday) cellBg = "bg-sky-100/90 border-x-2 border-sky-500/80 z-0";
           else if (isHoliday) cellBg = "bg-rose-50/60";
-          else if (isCompanyEvent) cellBg = "bg-purple-50/70 border-x border-purple-200/50";
+          else if (hasPartialForMember) cellBg = "bg-purple-100/75 border-x border-purple-300/70";
+          else if (hasMemberCe) cellBg = "bg-purple-50/70 border-x border-purple-200/50";
           else if (isWeekend) cellBg = "bg-slate-100/50";
 
-          rowsHtml += `<div class="border-r border-slate-200/80 h-full ${cellBg}"></div>`;
+          rowsHtml += `<div ${cellTitle ? `title="${m.name} ｜ ${cellTitle.replace(/"/g, '&quot;')}"` : ''} class="border-r border-slate-200/80 h-full ${cellBg}"></div>`;
         });
 
         rowsHtml += `
               </div>
 
-              <!-- 上層甘特長 Bar 事件軌道 (h-[22px] 緊湊精緻) -->
+              <!-- 上層甘特長 Bar 事件軌道 -->
               <div class="absolute inset-0 pointer-events-none">
         `;
 
+        // 2A. 先渲染該成員參與的「部分人員活動」紫色長條 (若當天同時有請假等個人行程，自動轉為底部紫帶避免遮蓋假別)
+        memberPartialCompanyEvents.forEach(ce => {
+          let startIdx = -1;
+          let endIdx = -1;
+          allDays.forEach((d, idx) => {
+            if (d.dateStr >= ce.startDate && startIdx === -1) startIdx = idx;
+            if (d.dateStr <= ce.endDate) endIdx = idx;
+          });
+          if (ce.startDate < startRangeStr) startIdx = 0;
+          if (ce.endDate > endRangeStr) endIdx = allDays.length - 1;
+
+          if (startIdx !== -1 && endIdx !== -1 && endIdx >= startIdx) {
+            const spanCount = endIdx - startIdx + 1;
+            const leftPercent = (startIdx / allDays.length) * 100;
+            const widthPercent = (spanCount / allDays.length) * 100;
+            const hasOverlapPersonalEv = memberEvents.some(ev => !(ev.endDate < ce.startDate || ev.startDate > ce.endDate));
+            const scopeSum = getCompanyEventScopeSummary(ce);
+            const rangeText = (ce.startDate === ce.endDate) ? ce.startDate.slice(5) : `${ce.startDate.slice(5)}-${ce.endDate.slice(5)}`;
+            const tooltip = `${m.name} ｜ 活動：${ce.name} (${rangeText}) ｜ ${scopeSum.badgeText}：${scopeSum.namesText}${hasOverlapPersonalEv ? ' ｜ ⚠️ 與個人排程重疊' : ''} ｜ 點擊調整活動`;
+
+            if (hasOverlapPersonalEv) {
+              // 若與請假/居家/出差重疊：底部顯示醒目紫色細條角標，不遮擋主假別長條
+              rowsHtml += `
+                <div onclick="openManageCompanyEventsModal('${ce.id}')"
+                     title="${tooltip.replace(/"/g, '&quot;')}"
+                     style="left: ${leftPercent}%; width: calc(${widthPercent}% - 2px); margin-left: 1px; bottom: 1px; height: 5px;"
+                     class="absolute bg-purple-600 hover:bg-purple-700 rounded-full pointer-events-auto cursor-pointer z-20 shadow-2xs">
+                </div>
+              `;
+            } else {
+              let ceInner = '';
+              if (spanCount === 1) {
+                const shortLabel = ce.name.length <= 3 ? ce.name : '活動';
+                ceInner = `<div class="w-full text-center truncate text-[9px] font-extrabold">${shortLabel}</div>`;
+              } else {
+                ceInner = `
+                  <div class="flex items-center space-x-1 truncate w-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-purple-600 shrink-0"></span>
+                    <span class="font-extrabold truncate text-[10px]">${ce.name}</span>
+                  </div>
+                `;
+              }
+              rowsHtml += `
+                <div onclick="openManageCompanyEventsModal('${ce.id}')"
+                     title="${tooltip.replace(/"/g, '&quot;')}"
+                     style="left: ${leftPercent}%; width: calc(${widthPercent}% - 2px); margin-left: 1px; top: 50%; transform: translateY(-50%); height: var(--gantt-bar-h, 22px);"
+                     class="group absolute bg-purple-100/95 border border-purple-400 text-purple-950 hover:bg-purple-200/95 rounded px-1 font-bold flex items-center justify-between pointer-events-auto cursor-pointer transition-all hover:scale-[1.005]">
+                  ${ceInner}
+                </div>
+              `;
+            }
+          }
+        });
+
+        // 2B. 渲染個人行程長條 (請假 / 居家 / 出差 / 活動)
         memberEvents.forEach(ev => {
           let startIdx = -1;
           let endIdx = -1;
@@ -1714,7 +2489,7 @@ function doPost(e) {
             const leftPercent = (startIdx / allDays.length) * 100;
             const widthPercent = (spanCount / allDays.length) * 100;
 
-            const { calDays, workDays } = calculateEventDays(ev.startDate, ev.endDate);
+            const { calDays } = calculateEventDays(ev.startDate, ev.endDate);
 
             let barClass = "bg-sky-100/90 border border-sky-400 text-sky-900 shadow-2xs hover:bg-sky-200/90";
             let typeTitle = "請假";
@@ -1726,35 +2501,32 @@ function doPost(e) {
               barClass = "bg-amber-100/90 border border-amber-400 text-amber-950 shadow-2xs hover:bg-amber-200/90";
               typeTitle = "出差";
             } else if (ev.type === 'event') {
-              barClass = "bg-indigo-100/90 border border-indigo-400 text-indigo-950 shadow-2xs hover:bg-indigo-200/90";
-              typeTitle = "活動";
+              barClass = "bg-purple-100/90 border border-purple-400 text-purple-950 shadow-2xs hover:bg-purple-200/90";
+              typeTitle = ev.note ? ev.note : "活動";
             }
 
             const rangeText = (ev.startDate === ev.endDate) 
               ? `${ev.startDate.slice(5)}` 
               : `${ev.startDate.slice(5)}-${ev.endDate.slice(5)}`;
 
-            // 顯示天數 (只要顯示請幾天就好 - 日曆天)
             const daysText = `${calDays}天`;
             let barInnerHtml = '';
             
             if (spanCount === 1) {
-              // 1 天：寬度僅 1 格，精巧呈現天數，避免字體溢出或重疊
+              const singleLabel = (ev.type === 'event') ? (ev.note && ev.note.length <= 3 ? ev.note : '活動') : daysText;
               barInnerHtml = `
                 <div class="w-full text-center truncate font-mono text-[10px]">
-                  <span>${daysText}</span>
+                  <span>${singleLabel}</span>
                 </div>
               `;
             } else if (spanCount === 2) {
-              // 2 天：呈現 假別 + 2天
               barInnerHtml = `
                 <div class="flex items-center justify-between w-full truncate">
-                  <span class="font-black shrink-0">${typeTitle}</span>
+                  <span class="font-black truncate">${typeTitle}</span>
                   <span class="font-mono text-[9px] opacity-85 shrink-0 ml-0.5">${daysText}</span>
                 </div>
               `;
             } else {
-              // 3 天以上：左邊顯示 假別 + 期間，右邊顯示 日曆天數
               barInnerHtml = `
                 <div class="flex items-center space-x-1 truncate min-w-0">
                   <span class="font-black shrink-0">${typeTitle}</span>
@@ -1766,11 +2538,14 @@ function doPost(e) {
               `;
             }
 
+            const timeHint = (ev.timeDetail && ev.timeDetail !== '整天') ? ` (${ev.timeDetail})` : '';
+            const noteHint = ev.note ? ` ｜ ${ev.note}` : '';
+
             rowsHtml += `
               <div onclick="editEvent('${ev.id}')"
-                   title="${m.name} ｜ ${typeTitle} ${rangeText} ｜ 請假 ${calDays} 天 (日曆天) ｜ 點擊編輯"
-                   style="left: ${leftPercent}%; width: calc(${widthPercent}% - 2px); margin-left: 1px; top: 50%; transform: translateY(-50%);"
-                   class="group absolute h-[22px] ${barClass} rounded px-1 text-[10px] sm:text-[11px] font-bold flex items-center justify-between pointer-events-auto cursor-pointer transition-all hover:scale-[1.005]">
+                   title="${m.name} ｜ ${typeTitle} ${rangeText}${timeHint} ｜ 共 ${calDays} 天 (日曆天)${noteHint} ｜ 點擊編輯"
+                   style="left: ${leftPercent}%; width: calc(${widthPercent}% - 2px); margin-left: 1px; top: 50%; transform: translateY(-50%); height: var(--gantt-bar-h, 22px); font-size: calc(var(--gantt-font-px, 11px) * 0.92);"
+                   class="group absolute ${barClass} rounded px-1 font-bold flex items-center justify-between pointer-events-auto cursor-pointer transition-all hover:scale-[1.005] z-10">
                 ${barInnerHtml}
               </div>
             `;
@@ -1786,7 +2561,7 @@ function doPost(e) {
 
       container.innerHTML = headerHtml + rowsHtml;
 
-      // 渲染底部說明列：同時列出國定假日與公司重要活動
+      // 渲染底部說明列：同時列出國定假日（點擊可修改）與公司/部分人員活動（點擊可編輯）
       const currentHolidays = allDays.filter(d => d.holiday).map(d => d.holiday);
       const uniqueHolidays = [];
       const map = new Map();
@@ -1797,33 +2572,34 @@ function doPost(e) {
         }
       });
 
-      const startRangeStr = allDays[0].dateStr;
-      const endRangeStr = allDays[allDays.length - 1].dateStr;
-      const currentCompanyEvents = getCompanyEventsInRange(startRangeStr, endRangeStr);
-
       let footerItems = [];
       if (uniqueHolidays.length > 0) {
         uniqueHolidays.forEach(h => {
           footerItems.push(`
-            <div class="flex items-center space-x-1 text-slate-700">
+            <button type="button" onclick="openManageHolidaysModal('${h.date}')" title="點擊手動修改此國定假日 (${h.date})" class="flex items-center space-x-1 text-slate-700 hover:bg-rose-50 hover:text-rose-800 px-1.5 py-0.5 rounded transition-colors">
               <span class="w-2 h-2 rounded-full bg-rose-500"></span>
               <span class="font-mono font-bold">${h.date.slice(5)}</span>
               <span class="font-extrabold text-slate-800">${h.name}</span>
-            </div>
+            </button>
           `);
         });
       }
 
-      if (currentCompanyEvents.length > 0) {
-        currentCompanyEvents.forEach(e => {
+      if (rangeCompanyEvents.length > 0) {
+        rangeCompanyEvents.forEach(e => {
           const rangeText = (e.startDate === e.endDate) ? e.startDate.slice(5) : `${e.startDate.slice(5)} ~ ${e.endDate.slice(5)}`;
+          const sum = getCompanyEventScopeSummary(e);
+          const scopeTag = sum.isPartial
+            ? `<span class="text-[10px] font-bold bg-purple-200/80 text-purple-900 px-1.5 py-0.2 rounded">👥 ${sum.badgeText}</span>`
+            : `<span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-1 rounded">全員</span>`;
           footerItems.push(`
-            <div class="flex items-center space-x-1.5 bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md">
-              <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+            <button type="button" onclick="openManageCompanyEventsModal('${e.id}')" title="參與人員：${sum.namesText}${e.note ? ' ｜ ' + e.note : ''}（點擊編輯活動）" class="flex items-center space-x-1.5 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md transition-colors">
+              <span class="w-2 h-2 rounded-full ${sum.isPartial ? 'border-2 border-purple-600 bg-white' : 'bg-purple-600'}"></span>
               <span class="font-mono font-bold text-xs">${rangeText}</span>
               <span class="font-black text-xs text-purple-950">${e.name}</span>
+              ${scopeTag}
               ${e.note ? `<span class="text-[10px] text-purple-600 hidden sm:inline">(${e.note})</span>` : ''}
-            </div>
+            </button>
           `);
         });
       }
@@ -1922,9 +2698,13 @@ function doPost(e) {
           <button onclick="deleteEvent('${ev.id}')" class="text-rose-600 hover:text-rose-800 font-bold">刪除</button>
         `;
 
+        const memberCellHtml = m
+          ? `<button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="font-black text-slate-800 hover:text-sky-700 hover:underline text-left" title="點選查看出勤狀況指引">${memberName}</button>`
+          : `<span class="font-black text-slate-800">${memberName}</span>`;
+
         return `
           <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-4 font-black text-slate-800">${memberName}</td>
+            <td class="py-2.5 px-4">${memberCellHtml}</td>
             <td class="py-2.5 px-3">
               <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${badgeStyle}">${typeName}</span>
             </td>
@@ -2149,7 +2929,103 @@ function doPost(e) {
       }).join('');
     }
 
-    // 時段切換控制 (整天 或 指定幾點到幾點)
+    // ==========================================
+    // 24 小時制「時 / 分」分離選擇器 & 互動式點選月曆引擎
+    // ==========================================
+    function init24HourTimeSelects() {
+      const hourIds = ['formStartHour', 'formEndHour'];
+      const minIds = ['formStartMinute', 'formEndMinute'];
+
+      let hourHtml = '';
+      for (let h = 0; h <= 23; h++) {
+        const hh = String(h).padStart(2, '0');
+        hourHtml += `<option value="${hh}">${hh} 時</option>`;
+      }
+      hourIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = hourHtml;
+      });
+
+      let minHtml = '';
+      for (let m = 0; m < 60; m += 5) {
+        const mm = String(m).padStart(2, '0');
+        minHtml += `<option value="${mm}">${mm} 分</option>`;
+      }
+      minIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = minHtml;
+      });
+
+      set24HourSelectValues('09:00', '18:00');
+    }
+
+    function ensureMinuteOption(selectEl, mm) {
+      if (!selectEl) return;
+      if (!Array.from(selectEl.options).some(o => o.value === mm)) {
+        const opt = document.createElement('option');
+        opt.value = mm;
+        opt.textContent = `${mm} 分`;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function set24HourSelectValues(startStr, endStr) {
+      const parseHM = (str, defH, defM) => {
+        const m = (str || '').match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return [defH, defM];
+        return [String(Math.min(23, Math.max(0, parseInt(m[1])))).padStart(2, '0'), m[2]];
+      };
+      const [sh, sm] = parseHM(startStr, '09', '00');
+      const [eh, em] = parseHM(endStr, '18', '00');
+
+      const shEl = document.getElementById('formStartHour');
+      const smEl = document.getElementById('formStartMinute');
+      const ehEl = document.getElementById('formEndHour');
+      const emEl = document.getElementById('formEndMinute');
+
+      if (shEl && smEl) {
+        ensureMinuteOption(smEl, sm);
+        shEl.value = sh;
+        smEl.value = sm;
+      }
+      if (ehEl && emEl) {
+        ensureMinuteOption(emEl, em);
+        ehEl.value = eh;
+        emEl.value = em;
+      }
+
+      const sHidden = document.getElementById('formStartTime');
+      const eHidden = document.getElementById('formEndTime');
+      if (sHidden) sHidden.value = `${sh}:${sm}`;
+      if (eHidden) eHidden.value = `${eh}:${em}`;
+    }
+
+    function sync24HourSelects(changedSide) {
+      const shEl = document.getElementById('formStartHour');
+      const smEl = document.getElementById('formStartMinute');
+      const ehEl = document.getElementById('formEndHour');
+      const emEl = document.getElementById('formEndMinute');
+      if (!shEl || !smEl || !ehEl || !emEl) return;
+
+      const sVal = `${shEl.value}:${smEl.value}`;
+      let eVal = `${ehEl.value}:${emEl.value}`;
+
+      if (changedSide === 'start' && eVal <= sVal) {
+        const h = parseInt(shEl.value);
+        const m = smEl.value;
+        const nextH = h >= 17 ? Math.min(23, h + 1) : Math.max(h + 1, 18);
+        const nextHStr = String(nextH).padStart(2, '0');
+        const nextMStr = (nextH === 23 && h === 23) ? '55' : m;
+        ensureMinuteOption(emEl, nextMStr);
+        ehEl.value = nextHStr;
+        emEl.value = nextMStr;
+        eVal = `${nextHStr}:${nextMStr}`;
+      }
+
+      document.getElementById('formStartTime').value = sVal;
+      document.getElementById('formEndTime').value = eVal;
+    }
+
     function onTimeModeChange(mode) {
       const container = document.getElementById('timeRangeContainer');
       const radios = document.getElementsByName('formTimeMode');
@@ -2165,83 +3041,801 @@ function doPost(e) {
       }
     }
 
-    // 開始日期與結束日期連動
-    function onStartDateChange() {
-      const startInput = document.getElementById('formStartDate');
-      const endInput = document.getElementById('formEndDate');
-      if (!startInput || !endInput) return;
-      const sVal = startInput.value;
-      if (!sVal) return;
-
-      endInput.min = sVal;
-      // 若尚未選擇結束日期或結束日期早於開始日期，自動連動同步
-      if (!endInput.value || endInput.value < sVal) {
-        endInput.value = sVal;
-      }
-    }
-
-    // 開始時間與結束時間連動
-    function onStartTimeChange() {
-      const startInput = document.getElementById('formStartTime');
-      const endInput = document.getElementById('formEndTime');
-      if (!startInput || !endInput) return;
-      const sTime = startInput.value;
-      if (!sTime) return;
-
-      endInput.min = sTime;
-      // 若結束時間早於或等於開始時間，自動連動推算合理結束時間
-      if (!endInput.value || endInput.value <= sTime) {
-        const parts = sTime.split(':').map(Number);
-        const h = parts[0];
-        const m = parts[1] || 0;
-        let endH = 18;
-        let endM = 0;
-        if (h >= 17) {
-          endH = Math.min(23, h + 1);
-          endM = m;
-        }
-        const endHStr = String(endH).padStart(2, '0');
-        const endMStr = String(endM).padStart(2, '0');
-        endInput.value = `${endHStr}:${endMStr}`;
-      }
-    }
-
     function setQuickTimeRange(start, end) {
       onTimeModeChange('timeRange');
-      document.getElementById('formStartTime').value = start;
-      document.getElementById('formEndTime').value = end;
+      set24HourSelectValues(start, end);
     }
 
-    // Modal 1：行程新增與編輯
-    function openModal(defaultDate = null) {
+    // 格式化顯示日期 (含星期)
+    function formatDisplayDateWithWeekday(dateStr) {
+      if (!dateStr) return '尚未選取';
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return dateStr;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const wk = ['日','一','二','三','四','五','六'][dt.getDay()];
+      return `${dateStr} (${wk})`;
+    }
 
+    // 互動式點選月曆設定狀態表 (訂房/訂機票式區間點選)
+    const CAL_CONFIGS = {
+      eventCal: {
+        wrapperId: 'eventCalWrapper',
+        startInputId: 'formStartDate',
+        endInputId: 'formEndDate',
+        startDispId: 'eventStartDisplay',
+        endDispId: 'eventEndDisplay',
+        summaryId: 'eventFormDaysSummary',
+        accent: 'sky',
+        viewYear: 2026,
+        viewMonth: 11,
+        step: 0, // 0: 下次點擊設起日(同時預設同日為迄日)；1: 下次點擊若>=起日則延伸為迄日
+        onChange: () => onEventDatesUpdated()
+      },
+      ceCal: {
+        wrapperId: 'ceCalWrapper',
+        startInputId: 'companyEventFormStartDate',
+        endInputId: 'companyEventFormEndDate',
+        startDispId: 'ceStartDisplay',
+        endDispId: 'ceEndDisplay',
+        summaryId: 'companyEventDaysSummary',
+        accent: 'purple',
+        viewYear: 2026,
+        viewMonth: 11,
+        step: 0,
+        onChange: () => onCompanyEventDatesUpdated()
+      },
+      holCal: {
+        wrapperId: 'holCalWrapper',
+        startInputId: 'holidayFormStartDate',
+        endInputId: 'holidayFormEndDate',
+        startDispId: 'holStartDisplay',
+        endDispId: 'holEndDisplay',
+        summaryId: 'holidayDaysSummary',
+        accent: 'rose',
+        viewYear: 2027,
+        viewMonth: 1,
+        step: 0,
+        onChange: () => onHolidayDatesUpdated()
+      }
+    };
+
+    function setCalendarRangeValues(calKey, startStr, endStr) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      const sEl = document.getElementById(cfg.startInputId);
+      const eEl = document.getElementById(cfg.endInputId);
+      if (sEl) sEl.value = startStr || '';
+      if (eEl) eEl.value = endStr || startStr || '';
+
+      if (startStr) {
+        const [y, m] = startStr.split('-').map(Number);
+        cfg.viewYear = y;
+        cfg.viewMonth = m - 1;
+      }
+      cfg.step = 0;
+      updateCalendarDisplayLabels(calKey);
+      renderInlineCalendar(calKey);
+    }
+
+    function updateCalendarDisplayLabels(calKey) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      const sVal = document.getElementById(cfg.startInputId)?.value || '';
+      const eVal = document.getElementById(cfg.endInputId)?.value || '';
+
+      const sDisp = document.getElementById(cfg.startDispId);
+      const eDisp = document.getElementById(cfg.endDispId);
+      const sumEl = document.getElementById(cfg.summaryId);
+
+      if (sDisp) sDisp.innerText = formatDisplayDateWithWeekday(sVal);
+      if (eDisp) eDisp.innerText = formatDisplayDateWithWeekday(eVal);
+
+      if (sumEl) {
+        if (sVal && eVal && eVal >= sVal) {
+          const { calDays, workDays } = calculateEventDays(sVal, eVal);
+          sumEl.innerText = calKey === 'holCal'
+            ? (calDays === 1 ? '單日假日 (1 天)' : `連續休假 (${calDays} 天)`)
+            : `共 ${calDays} 天 (工作日 ${workDays} 天)`;
+        } else {
+          sumEl.innerText = '請點選日期';
+        }
+      }
+    }
+
+    function toggleInlineCalendar(calKey, forceShow = null) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      const wrap = document.getElementById(cfg.wrapperId);
+      if (!wrap) return;
+
+      const willShow = forceShow !== null ? forceShow : wrap.classList.contains('hidden');
+      if (willShow) {
+        const sVal = document.getElementById(cfg.startInputId)?.value;
+        if (sVal) {
+          const [y, m] = sVal.split('-').map(Number);
+          cfg.viewYear = y;
+          cfg.viewMonth = m - 1;
+        } else {
+          cfg.viewYear = currentYear;
+          cfg.viewMonth = currentMonth;
+        }
+        cfg.step = 0;
+        wrap.classList.remove('hidden');
+        renderInlineCalendar(calKey);
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function shiftInlineCalendarMonth(calKey, delta) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      cfg.viewMonth += delta;
+      if (cfg.viewMonth < 0) {
+        cfg.viewMonth = 11;
+        cfg.viewYear -= 1;
+      } else if (cfg.viewMonth > 11) {
+        cfg.viewMonth = 0;
+        cfg.viewYear += 1;
+      }
+      renderInlineCalendar(calKey);
+    }
+
+    function onInlineCalendarDayClick(calKey, dateStr) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      const sInput = document.getElementById(cfg.startInputId);
+      const eInput = document.getElementById(cfg.endInputId);
+      if (!sInput || !eInput) return;
+
+      // 若國定假日處於「單筆修改」模式，點選即直接改為該單一日期
+      const isEditingSingleHoliday = (calKey === 'holCal' && !!document.getElementById('formHolidayOriginalDate')?.value);
+
+      if (isEditingSingleHoliday) {
+        sInput.value = dateStr;
+        eInput.value = dateStr;
+        cfg.step = 0;
+      } else if (cfg.step === 0 || !sInput.value || dateStr < sInput.value) {
+        sInput.value = dateStr;
+        eInput.value = dateStr;
+        cfg.step = 1;
+      } else {
+        eInput.value = dateStr;
+        cfg.step = 0;
+      }
+
+      updateCalendarDisplayLabels(calKey);
+      renderInlineCalendar(calKey);
+      if (cfg.onChange) cfg.onChange();
+    }
+
+    function renderInlineCalendar(calKey) {
+      const cfg = CAL_CONFIGS[calKey];
+      if (!cfg) return;
+      const wrap = document.getElementById(cfg.wrapperId);
+      if (!wrap || wrap.classList.contains('hidden')) return;
+
+      const sVal = document.getElementById(cfg.startInputId)?.value || '';
+      const eVal = document.getElementById(cfg.endInputId)?.value || '';
+      const todayStr = formatDateStr(SYSTEM_TODAY.getFullYear(), SYSTEM_TODAY.getMonth(), SYSTEM_TODAY.getDate());
+
+      const y = cfg.viewYear;
+      const m = cfg.viewMonth;
+      const firstDayWeek = new Date(y, m, 1).getDay(); // 0=日
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      const accentMap = {
+        sky: {
+          selected: 'bg-sky-600 text-white font-extrabold shadow-xs',
+          inRange: 'bg-sky-100 text-sky-900 font-bold',
+          border: 'border-sky-200',
+          headerBg: 'bg-sky-50/70 text-sky-900'
+        },
+        purple: {
+          selected: 'bg-purple-600 text-white font-extrabold shadow-xs',
+          inRange: 'bg-purple-100 text-purple-900 font-bold',
+          border: 'border-purple-200',
+          headerBg: 'bg-purple-50/70 text-purple-900'
+        },
+        rose: {
+          selected: 'bg-rose-600 text-white font-extrabold shadow-xs',
+          inRange: 'bg-rose-100 text-rose-900 font-bold',
+          border: 'border-rose-200',
+          headerBg: 'bg-rose-50/70 text-rose-900'
+        }
+      };
+      const theme = accentMap[cfg.accent] || accentMap.sky;
+
+      const isEditingSingleHoliday = (calKey === 'holCal' && !!document.getElementById('formHolidayOriginalDate')?.value);
+      const stepHint = isEditingSingleHoliday
+        ? '點選目標新日期即可完成改期'
+        : (cfg.step === 1
+          ? `已選起日 ${sVal.slice(5)}，可再點選結束日（單日無須再點）`
+          : '點選第 1 下設定開始日，點選第 2 下延伸結束日');
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeek; i++) {
+        cellsHtml += `<div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = formatDateStr(y, m, d);
+        const dow = (firstDayWeek + d - 1) % 7;
+        const isWeekend = (dow === 0 || dow === 6);
+        const hol = getHoliday(dStr);
+        const isStart = (dStr === sVal);
+        const isEnd = (dStr === eVal);
+        const isBetween = (sVal && eVal && dStr > sVal && dStr < eVal);
+        const isToday = (dStr === todayStr);
+
+        let btnCls = 'bg-white hover:bg-slate-100 text-slate-700';
+        if (isStart || isEnd) {
+          btnCls = theme.selected;
+        } else if (isBetween) {
+          btnCls = theme.inRange;
+        } else if (hol) {
+          btnCls = 'bg-rose-50 text-rose-700 font-bold hover:bg-rose-100';
+        } else if (isWeekend) {
+          btnCls = 'bg-slate-50 text-slate-400 hover:bg-slate-100';
+        }
+
+        const todayRing = (isToday && !isStart && !isEnd) ? 'ring-1 ring-sky-500 font-extrabold' : '';
+        const holDot = (hol && !isStart && !isEnd)
+          ? `<span class="w-1 h-1 rounded-full bg-rose-500 mx-auto mt-0.5"></span>`
+          : `<span class="w-1 h-1 mx-auto mt-0.5"></span>`;
+
+        cellsHtml += `
+          <button type="button" onclick="onInlineCalendarDayClick('${calKey}', '${dStr}')"
+                  title="${dStr}${hol ? ' ｜ 國定假日：' + hol.name : ''}"
+                  class="cal-day-btn h-8 rounded-lg text-[11px] flex flex-col items-center justify-center leading-none ${btnCls} ${todayRing}">
+            <span>${d}</span>
+            ${holDot}
+          </button>
+        `;
+      }
+
+      wrap.innerHTML = `
+        <div class="bg-white border ${theme.border} rounded-xl p-3 shadow-sm space-y-2 select-none">
+          <div class="flex items-center justify-between ${theme.headerBg} rounded-lg px-2 py-1.5">
+            <button type="button" onclick="shiftInlineCalendarMonth('${calKey}', -1)" class="p-1 hover:bg-white rounded text-slate-700 font-bold">‹</button>
+            <div class="font-extrabold text-xs">${y} 年 ${m + 1} 月</div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="shiftInlineCalendarMonth('${calKey}', 1)" class="p-1 hover:bg-white rounded text-slate-700 font-bold">›</button>
+              <button type="button" onclick="toggleInlineCalendar('${calKey}', false)" class="ml-1 px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded text-[10px] font-bold">完成</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+            <span class="text-rose-400">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-slate-400">六</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${cellsHtml}
+          </div>
+          <div class="text-[10px] text-slate-500 font-semibold flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>✨ ${stepHint}</span>
+            <span class="flex items-center gap-1 text-rose-600"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>國定假日</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 點選人員名稱之「出勤狀況指引」核心分析與呈現引擎
+    // ==========================================
+    function analyzeMemberAttendance(memberId, refStartStr = null, refEndStr = null, excludeEventId = null) {
+      const m = currentData.members.find(x => x.id === memberId);
+      if (!m) return null;
+
+      const todayStr = formatDateStr(SYSTEM_TODAY.getFullYear(), SYSTEM_TODAY.getMonth(), SYSTEM_TODAY.getDate());
+      const checkStart = refStartStr || todayStr;
+      const checkEnd = refEndStr || checkStart;
+
+      // 1. 檢查目標日期區間內的個人排程與參與活動
+      const overlappingPersonal = currentData.events.filter(ev =>
+        ev.memberId === m.id &&
+        ev.id !== excludeEventId &&
+        !(ev.endDate < checkStart || ev.startDate > checkEnd)
+      );
+      const overlappingCompany = (currentData.companyEvents || []).filter(ce =>
+        isMemberInCompanyEvent(ce, m.id) &&
+        !(ce.endDate < checkStart || ce.startDate > checkEnd)
+      );
+
+      let statusKey = 'ok';
+      let statusLabel = '正常出勤';
+      let statusBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      let statusIcon = '🟢';
+
+      if (overlappingPersonal.some(e => e.type === 'leave')) {
+        statusKey = 'leave';
+        statusLabel = '請假缺席';
+        statusBadgeClass = 'bg-rose-50 text-rose-700 border-rose-300';
+        statusIcon = '🏖️';
+      } else if (overlappingPersonal.some(e => e.type === 'trip')) {
+        statusKey = 'trip';
+        statusLabel = '出差外勤';
+        statusBadgeClass = 'bg-amber-50 text-amber-800 border-amber-300';
+        statusIcon = '✈️';
+      } else if (overlappingPersonal.some(e => e.type === 'wfh')) {
+        statusKey = 'wfh';
+        statusLabel = '居家辦公';
+        statusBadgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+        statusIcon = '🏠';
+      } else if (overlappingPersonal.some(e => e.type === 'event') || overlappingCompany.length > 0) {
+        statusKey = 'event';
+        statusLabel = '已有活動';
+        statusBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+        statusIcon = '🟣';
+      }
+
+      // 2. 代理人與該區間代理人在職狀況
+      const proxyMember = m.proxy ? currentData.members.find(x => x.id === m.proxy) : null;
+      let proxyLeaveEvents = [];
+      if (proxyMember) {
+        proxyLeaveEvents = currentData.events.filter(ev =>
+          ev.memberId === proxyMember.id &&
+          ev.type === 'leave' &&
+          !(ev.endDate < checkStart || ev.startDate > checkEnd)
+        );
+      }
+
+      // 3. 當前雙月區間統計
+      const periodStart = formatDateStr(currentYear, currentMonth, 1);
+      const nextM = currentMonth === 11 ? 0 : currentMonth + 1;
+      const nextY = currentMonth === 11 ? currentYear + 1 : currentYear;
+      const periodEnd = formatDateStr(nextY, nextM, new Date(nextY, nextM + 1, 0).getDate());
+
+      let leaveWorkDays = 0;
+      let wfhWorkDays = 0;
+      let tripWorkDays = 0;
+
+      currentData.events.forEach(ev => {
+        if (ev.memberId !== m.id) return;
+        const s = ev.startDate < periodStart ? periodStart : ev.startDate;
+        const e = ev.endDate > periodEnd ? periodEnd : ev.endDate;
+        if (s <= e) {
+          const { workDays } = calculateEventDays(s, e);
+          if (ev.type === 'leave') leaveWorkDays += workDays;
+          else if (ev.type === 'wfh') wfhWorkDays += workDays;
+          else if (ev.type === 'trip') tripWorkDays += workDays;
+        }
+      });
+
+      const periodActivities = (currentData.companyEvents || []).filter(ce =>
+        isMemberInCompanyEvent(ce, m.id) && !(ce.endDate < periodStart || ce.startDate > periodEnd)
+      );
+
+      // 4. 近期與當前區間排程明細 (取進行中/未來或當區間)
+      const minRefDate = checkStart < todayStr ? checkStart : todayStr;
+      const upcomingList = currentData.events
+        .filter(ev => ev.memberId === m.id && (ev.endDate >= minRefDate || (ev.endDate >= periodStart && ev.startDate <= periodEnd)))
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      return {
+        member: m,
+        checkStart,
+        checkEnd,
+        statusKey,
+        statusLabel,
+        statusBadgeClass,
+        statusIcon,
+        overlappingPersonal,
+        overlappingCompany,
+        proxyMember,
+        proxyAlsoAbsent: proxyLeaveEvents.length > 0,
+        stats: {
+          leaveWorkDays,
+          wfhWorkDays,
+          tripWorkDays,
+          activityCount: periodActivities.length
+        },
+        upcomingList,
+        periodActivities
+      };
+    }
+
+    function getEventTypeBadgeInfo(type) {
+      if (type === 'leave') return { label: '請假', cls: 'bg-sky-100 text-sky-800 border-sky-300' };
+      if (type === 'wfh') return { label: '居家', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      if (type === 'trip') return { label: '出差', cls: 'bg-amber-100 text-amber-900 border-amber-300' };
+      return { label: '活動', cls: 'bg-purple-100 text-purple-900 border-purple-300' };
+    }
+
+    // 產生精簡版出勤狀況指引 HTML (嵌入於活動設定人員面板 與 新增行程表單)
+    function buildInlineAttendanceGuideHTML(memberId, refStartStr, refEndStr, closeFnStr = '', excludeEventId = null) {
+      const info = analyzeMemberAttendance(memberId, refStartStr, refEndStr, excludeEventId);
+      if (!info) return '';
+
+      const { member: m, checkStart, checkEnd, statusIcon, statusLabel, statusBadgeClass, overlappingPersonal, overlappingCompany, proxyMember, proxyAlsoAbsent, stats, upcomingList } = info;
+      const rangeTitle = (checkStart === checkEnd) ? checkStart.slice(5) : `${checkStart.slice(5)} ~ ${checkEnd.slice(5)}`;
+
+      let conflictLines = [];
+      overlappingPersonal.forEach(ev => {
+        const tInfo = getEventTypeBadgeInfo(ev.type);
+        const rStr = ev.startDate === ev.endDate ? ev.startDate.slice(5) : `${ev.startDate.slice(5)}~${ev.endDate.slice(5)}`;
+        const tStr = (ev.timeDetail && ev.timeDetail !== '整天') ? ` (${ev.timeDetail})` : '';
+        conflictLines.push(`<span class="inline-flex items-center gap-1 mr-2"><span class="px-1.5 py-0.2 rounded border text-[10px] font-bold ${tInfo.cls}">${tInfo.label}</span><b class="font-mono">${rStr}${tStr}</b>${ev.note ? '：' + ev.note : ''}</span>`);
+      });
+      overlappingCompany.forEach(ce => {
+        const rStr = ce.startDate === ce.endDate ? ce.startDate.slice(5) : `${ce.startDate.slice(5)}~${ce.endDate.slice(5)}`;
+        conflictLines.push(`<span class="inline-flex items-center gap-1 mr-2"><span class="px-1.5 py-0.2 rounded border text-[10px] font-bold bg-purple-100 text-purple-800 border-purple-300">活動</span><b class="font-mono">${rStr}</b>：${ce.name}</span>`);
+      });
+
+      const proxyHtml = proxyMember
+        ? (proxyAlsoAbsent
+          ? `<span class="text-rose-600 font-bold">⚠️ 代理人 ${proxyMember.name} 於該期間亦請假不在職！</span>`
+          : `<span class="text-slate-600">代理人：<b class="text-emerald-700">${proxyMember.name}</b>（期間在職可代理）</span>`)
+        : `<span class="text-slate-400">未設定職務代理人</span>`;
+
+      const recentHtml = upcomingList.length > 0
+        ? upcomingList.slice(0, 4).map(ev => {
+            const tInfo = getEventTypeBadgeInfo(ev.type);
+            const rStr = ev.startDate === ev.endDate ? ev.startDate.slice(5) : `${ev.startDate.slice(5)}~${ev.endDate.slice(5)}`;
+            return `<span class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[10px]"><span class="font-bold text-slate-700">${tInfo.label}</span><span class="font-mono text-slate-500">${rStr}</span></span>`;
+          }).join('')
+        : `<span class="text-[10px] text-slate-400">近期無請假、居家或出差排程</span>`;
+
+      return `
+        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 min-w-0">
+              <span class="w-6 h-6 rounded-full text-white font-bold text-[10px] flex items-center justify-center shrink-0" style="background-color: ${m.color || '#3b82f6'}">${m.avatar || m.name.slice(0,2)}</span>
+              <div class="truncate">
+                <span class="font-extrabold text-slate-900">${m.fullName || m.name}</span>
+                <span class="text-[10px] text-slate-500 ml-1">出勤狀況指引</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${statusBadgeClass}">${statusIcon} ${rangeTitle} ${statusLabel}</span>
+              ${closeFnStr ? `<button type="button" onclick="${closeFnStr}" class="text-slate-400 hover:text-slate-600 px-1 font-bold" title="收合指引">✕</button>` : ''}
+            </div>
+          </div>
+
+          ${conflictLines.length > 0
+            ? `<div class="bg-white/90 border border-amber-200 rounded-lg px-2.5 py-1.5 text-slate-700 leading-relaxed">📌 <b>所選期間既有安排：</b>${conflictLines.join(' ')}</div>`
+            : `<div class="text-emerald-700 font-semibold">✅ 於所選日期 (${rangeTitle}) 無請假或外勤衝突，可正常安排出勤或活動。</div>`
+          }
+
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] pt-1 border-t border-sky-200/60">
+            <div>${proxyHtml}</div>
+            <div class="text-slate-500 font-mono">本雙月：請假 <b>${stats.leaveWorkDays}</b>天 · 居家 <b>${stats.wfhWorkDays}</b>天 · 出差 <b>${stats.tripWorkDays}</b>天</div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1 pt-0.5">
+            <span class="text-[10px] text-slate-500 font-bold shrink-0">近期排程：</span>
+            ${recentHtml}
+            <button type="button" onclick="openMemberAttendanceModal('${m.id}')" class="ml-auto text-[10px] text-sky-700 hover:underline font-bold">完整出勤明細 ➔</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 開啟完整版「個人出勤狀況指引」彈窗 (於甘特圖或成員名冊點選姓名時觸發)
+    function openMemberAttendanceModal(memberId) {
+      const todayStr = formatDateStr(SYSTEM_TODAY.getFullYear(), SYSTEM_TODAY.getMonth(), SYSTEM_TODAY.getDate());
+      const info = analyzeMemberAttendance(memberId, todayStr, todayStr);
+      if (!info) return;
+
+      const { member: m, statusIcon, statusLabel, statusBadgeClass, proxyMember, stats, upcomingList, periodActivities } = info;
+      const bodyEl = document.getElementById('memberAttendanceModalBody');
+      const footerEl = document.getElementById('memberAttendanceModalFooter');
+      if (!bodyEl || !footerEl) return;
+
+      // 查詢此成員擔任誰的職務代理人
+      const actingFor = currentData.members.filter(x => x.proxy === m.id).map(x => x.name);
+
+      const listHtml = upcomingList.length > 0
+        ? upcomingList.map(ev => {
+            const tInfo = getEventTypeBadgeInfo(ev.type);
+            const { calDays, workDays } = calculateEventDays(ev.startDate, ev.endDate);
+            const rStr = ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`;
+            const timePart = (ev.timeDetail && ev.timeDetail !== '整天') ? ` (${ev.timeDetail})` : '';
+            return `
+              <div class="flex items-center justify-between p-2 bg-white border border-slate-200/80 rounded-lg hover:border-sky-300 transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${tInfo.cls}">${tInfo.label}</span>
+                  <span class="font-mono font-extrabold text-slate-800 text-xs">${rStr}${timePart}</span>
+                  ${ev.note ? `<span class="text-slate-500 truncate text-[11px]">${ev.note}</span>` : ''}
+                </div>
+                <span class="font-mono text-[11px] font-bold text-slate-500 shrink-0 ml-2">${calDays}天 (${workDays}工作日)</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-center py-4 text-slate-400 font-semibold bg-white rounded-lg border border-slate-100">當前區間與未來尚無請假、居家或出差紀錄</div>`;
+
+      const actHtml = periodActivities.length > 0
+        ? periodActivities.map(ce => {
+            const rStr = ce.startDate === ce.endDate ? ce.startDate : `${ce.startDate} ~ ${ce.endDate}`;
+            const sum = getCompanyEventScopeSummary(ce);
+            return `
+              <div class="flex items-center justify-between p-2 bg-purple-50/60 border border-purple-200 rounded-lg">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
+                  <span class="font-extrabold text-purple-950 truncate">${ce.name}</span>
+                  <span class="text-[10px] bg-white px-1.5 py-0.2 rounded border border-purple-200 text-purple-700 font-bold shrink-0">${sum.badgeText}</span>
+                </div>
+                <span class="font-mono text-[11px] font-bold text-purple-800 shrink-0 ml-2">${rStr}</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-[11px] text-slate-400">當前雙月區間無參與活動紀錄</div>`;
+
+      bodyEl.innerHTML = `
+        <!-- 成員名片標頭 -->
+        <div class="flex items-center justify-between gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="w-10 h-10 rounded-full text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0" style="background-color: ${m.color || '#3b82f6'}">
+              ${m.avatar || m.name.slice(0,2)}
+            </div>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-slate-900 truncate">${m.fullName || m.name}</div>
+              <div class="text-[11px] text-slate-500 truncate">${m.org || ''} ｜ ${m.role || ''}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full border text-xs font-extrabold shrink-0 ${statusBadgeClass}">
+            今日：${statusIcon} ${statusLabel}
+          </span>
+        </div>
+
+        <!-- 當前雙月區間統計小卡 -->
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-sky-700">區間請假</div>
+            <div class="text-base font-black font-mono text-sky-900">${stats.leaveWorkDays} <span class="text-[10px] font-normal">工作日</span></div>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-emerald-700">居家辦公</div>
+            <div class="text-base font-black font-mono text-emerald-900">${stats.wfhWorkDays} <span class="text-[10px] font-normal">工作日</span></div>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-amber-800">出差外勤</div>
+            <div class="text-base font-black font-mono text-amber-900">${stats.tripWorkDays} <span class="text-[10px] font-normal">工作日</span></div>
+          </div>
+          <div class="bg-purple-50/80 border border-purple-200 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-purple-700">參與活動</div>
+            <div class="text-base font-black font-mono text-purple-900">${stats.activityCount} <span class="text-[10px] font-normal">項</span></div>
+          </div>
+        </div>
+
+        <!-- 職務代理關係 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-lg text-[11px]">
+          <div>👤 <b>缺席時職務代理人：</b>${proxyMember ? `<span class="text-sky-700 font-extrabold">${proxyMember.fullName || proxyMember.name}</span>` : '<span class="text-slate-400">未設定</span>'}</div>
+          <div>🤝 <b>擔任誰的代理人：</b>${actingFor.length > 0 ? `<span class="font-bold text-slate-700">${actingFor.join('、')}</span>` : '<span class="text-slate-400">無</span>'}</div>
+        </div>
+
+        <!-- 排程明細 -->
+        <div class="space-y-1.5">
+          <div class="font-extrabold text-slate-700 flex items-center justify-between">
+            <span>📅 當前區間與未來出勤 / 請假明細</span>
+            <span class="text-[10px] text-slate-400">共 ${upcomingList.length} 筆</span>
+          </div>
+          <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+            ${listHtml}
+          </div>
+        </div>
+
+        <!-- 參與之公司與部分人員活動 -->
+        <div class="space-y-1.5">
+          <div class="font-extrabold text-slate-700">🟣 當前雙月參與之活動</div>
+          <div class="space-y-1.5">
+            ${actHtml}
+          </div>
+        </div>
+      `;
+
+      footerEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="closeMemberAttendanceModal(); openModalForMember('${m.id}');" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold shadow-2xs">
+            ＋ 新增此人排程
+          </button>
+          <button type="button" onclick="closeMemberAttendanceModal(); setMemberFilter('${m.id}');" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold">
+            僅篩選此成員
+          </button>
+          <button type="button" onclick="closeMemberAttendanceModal(); openEditMemberModal('${m.id}');" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-lg font-bold">
+            編輯資料
+          </button>
+        </div>
+        <button type="button" onclick="closeMemberAttendanceModal()" class="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold ml-auto">
+          關閉
+        </button>
+      `;
+
+      document.getElementById('memberAttendanceModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeMemberAttendanceModal() {
+      document.getElementById('memberAttendanceModal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // Modal 1：新增 / 編輯行程 (支援單選成員與多選部分人員 + 點選名稱看出勤指引)
+    // ==========================================
+    let eventFormSelectMode = 'single'; // 'single' | 'multi'
+    let eventFormSelectedIds = new Set();
+    let eventFormInspectedMemberId = null;
+
+    function setEventMemberSelectMode(mode) {
+      eventFormSelectMode = mode;
+      const singleWrap = document.getElementById('eventSingleMemberWrap');
+      const multiWrap = document.getElementById('eventMultiMemberWrap');
+      const btnSingle = document.getElementById('btnEventSingleMode');
+      const btnMulti = document.getElementById('btnEventMultiMode');
+
+      if (mode === 'multi') {
+        singleWrap?.classList.add('hidden');
+        multiWrap?.classList.remove('hidden');
+        if (btnMulti) btnMulti.className = 'px-2 py-0.5 rounded-md bg-white text-sky-700 shadow-2xs transition-all';
+        if (btnSingle) btnSingle.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+        renderEventMultiMemberSelector();
+      } else {
+        singleWrap?.classList.remove('hidden');
+        multiWrap?.classList.add('hidden');
+        if (btnSingle) btnSingle.className = 'px-2 py-0.5 rounded-md bg-white text-sky-700 shadow-2xs transition-all';
+        if (btnMulti) btnMulti.className = 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+        onEventFormMemberChange();
+      }
+    }
+
+    function onEventFormTypeChange() {
+      renderEventFormAttendanceGuide();
+    }
+
+    function onEventDatesUpdated() {
+      if (eventFormSelectMode === 'multi') {
+        renderEventMultiMemberSelector();
+      }
+      renderEventFormAttendanceGuide();
+    }
+
+    function onEventFormMemberChange() {
+      const selVal = document.getElementById('formMemberId')?.value;
+      eventFormInspectedMemberId = (selVal && selVal !== 'all') ? selVal : null;
+      renderEventFormAttendanceGuide();
+    }
+
+    function inspectEventMultiMember(memberId) {
+      eventFormInspectedMemberId = memberId;
+      renderEventMultiMemberSelector();
+      renderEventFormAttendanceGuide();
+    }
+
+    function toggleEventMultiMemberCheck(memberId, checked) {
+      if (checked) eventFormSelectedIds.add(memberId);
+      else eventFormSelectedIds.delete(memberId);
+      eventFormInspectedMemberId = memberId;
+      renderEventMultiMemberSelector();
+      renderEventFormAttendanceGuide();
+    }
+
+    function toggleAllEventMultiMembers(selectAll) {
+      if (selectAll) {
+        currentData.members.forEach(m => eventFormSelectedIds.add(m.id));
+      } else {
+        eventFormSelectedIds.clear();
+      }
+      renderEventMultiMemberSelector();
+    }
+
+    function selectDeptInEventMulti(deptName) {
+      currentData.members.forEach(m => {
+        if ((m.org || m.dept || '').trim() === deptName) {
+          eventFormSelectedIds.add(m.id);
+        }
+      });
+      renderEventMultiMemberSelector();
+    }
+
+    function renderEventMultiMemberSelector() {
+      const deptBar = document.getElementById('eventMultiDeptButtons');
+      const listEl = document.getElementById('eventMultiMemberList');
+      if (!listEl) return;
+
+      const sDate = document.getElementById('formStartDate')?.value;
+      const eDate = document.getElementById('formEndDate')?.value;
+      const depts = Array.from(new Set(currentData.members.map(m => (m.org || m.dept || '預設部門').trim()).filter(Boolean)));
+
+      if (deptBar) {
+        deptBar.innerHTML = depts.map(d => `
+          <button type="button" onclick="selectDeptInEventMulti('${d.replace(/'/g, "\\'")}')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 rounded text-[10px] font-bold">
+            ＋ ${d}
+          </button>
+        `).join('');
+      }
+
+      listEl.innerHTML = currentData.members.map(m => {
+        const isChecked = eventFormSelectedIds.has(m.id);
+        const isInspected = eventFormInspectedMemberId === m.id;
+        const att = analyzeMemberAttendance(m.id, sDate, eDate, document.getElementById('formEventId')?.value);
+        return `
+          <div class="flex items-center justify-between px-2 py-1.5 rounded-lg border transition-all ${isInspected ? 'border-sky-400 bg-sky-50/80 ring-1 ring-sky-300' : (isChecked ? 'border-sky-300 bg-white' : 'border-slate-200 bg-white')}">
+            <div class="flex items-center space-x-2 min-w-0 flex-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleEventMultiMemberCheck('${m.id}', this.checked)" class="rounded text-sky-600 focus:ring-sky-500 cursor-pointer shrink-0">
+              <button type="button" onclick="inspectEventMultiMember('${m.id}')" class="flex items-center space-x-1.5 text-left min-w-0 flex-1 group" title="點選人員名稱查看出勤狀況指引">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${m.color || '#3b82f6'}"></span>
+                <span class="font-bold text-slate-800 group-hover:text-sky-700 group-hover:underline truncate text-[11px]">${m.name}</span>
+              </button>
+            </div>
+            <button type="button" onclick="inspectEventMultiMember('${m.id}')" class="px-1.5 py-0.2 rounded border text-[9px] font-bold shrink-0 ml-1 ${att ? att.statusBadgeClass : ''}">
+              ${att ? `${att.statusIcon} ${att.statusLabel}` : ''}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEventFormAttendanceGuide() {
+      const box = document.getElementById('eventFormAttendanceGuide');
+      if (!box) return;
+      const targetId = eventFormSelectMode === 'single'
+        ? document.getElementById('formMemberId')?.value
+        : eventFormInspectedMemberId;
+
+      if (!targetId || targetId === 'all') {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const sDate = document.getElementById('formStartDate')?.value;
+      const eDate = document.getElementById('formEndDate')?.value;
+      const editingId = document.getElementById('formEventId')?.value || null;
+      const closeStr = eventFormSelectMode === 'multi' ? 'clearEventInspectedMember()' : '';
+
+      box.innerHTML = buildInlineAttendanceGuideHTML(targetId, sDate, eDate, closeStr, editingId);
+      box.classList.remove('hidden');
+    }
+
+    function clearEventInspectedMember() {
+      eventFormInspectedMemberId = null;
+      renderEventMultiMemberSelector();
+      renderEventFormAttendanceGuide();
+    }
+
+    function openModalForMember(memberId, defaultDate = null) {
+      openModal(defaultDate);
+      const sel = document.getElementById('formMemberId');
+      if (sel && memberId) {
+        sel.value = memberId;
+        onEventFormMemberChange();
+      }
+    }
+
+    function openModal(defaultDate = null) {
       document.getElementById('formEventId').value = '';
-      document.getElementById('modalTitle').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4 text-sky-600"></i> 新增行程 / 請假記錄';
+      document.getElementById('modalTitle').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4 text-sky-600"></i> 新增行程 / 請假 / 部分人員活動';
       document.getElementById('eventForm').reset();
       document.getElementById('btnDeleteEvent').classList.add('hidden');
+      document.getElementById('eventMemberModeTabs')?.classList.remove('hidden');
 
-      const today = defaultDate || formatDateStr(currentYear, currentMonth, 1);
-      document.getElementById('formStartDate').value = today;
-      document.getElementById('formEndDate').value = today;
-      onStartDateChange();
-      onStartTimeChange();
-      
+      const todayStr = formatDateStr(SYSTEM_TODAY.getFullYear(), SYSTEM_TODAY.getMonth(), SYSTEM_TODAY.getDate());
+      const defaultDay = defaultDate || (SYSTEM_TODAY.getFullYear() === currentYear && SYSTEM_TODAY.getMonth() === currentMonth ? todayStr : formatDateStr(currentYear, currentMonth, 1));
+
+      setCalendarRangeValues('eventCal', defaultDay, defaultDay);
+      toggleInlineCalendar('eventCal', false);
+
       onTimeModeChange('allDay');
-      document.getElementById('formStartTime').value = '09:00';
-      document.getElementById('formEndTime').value = '18:00';
+      set24HourSelectValues('09:00', '18:00');
       document.getElementById('formTimeDetail').value = '整天';
+
+      eventFormSelectedIds = new Set();
+      if (activeMemberFilter && activeMemberFilter !== 'all') {
+        document.getElementById('formMemberId').value = activeMemberFilter;
+      }
+      setEventMemberSelectMode('single');
+      onEventFormMemberChange();
 
       document.getElementById('eventModal').classList.remove('hidden');
       lucide.createIcons();
     }
 
     function editEvent(eventId) {
-
       const ev = currentData.events.find(e => e.id === eventId);
       if (!ev) return;
 
       document.getElementById('formEventId').value = ev.id;
       document.getElementById('modalTitle').innerHTML = '<i data-lucide="edit-3" class="w-4 h-4 text-sky-600"></i> 編輯行程 / 請假記錄';
+      document.getElementById('eventMemberModeTabs')?.classList.add('hidden');
+      setEventMemberSelectMode('single');
       document.getElementById('formMemberId').value = ev.memberId;
       
       const typeRadios = document.getElementsByName('formType');
@@ -2249,12 +3843,11 @@ function doPost(e) {
         radio.checked = (radio.value === ev.type);
       }
 
-      document.getElementById('formStartDate').value = ev.startDate;
-      document.getElementById('formEndDate').value = ev.endDate;
-      document.getElementById('formEndDate').min = ev.startDate;
+      setCalendarRangeValues('eventCal', ev.startDate, ev.endDate);
+      toggleInlineCalendar('eventCal', false);
       document.getElementById('formNote').value = ev.note || '';
 
-      // 解析時段 (整天 或 幾點到幾點)
+      // 解析時段為 24 小時制「時 / 分」選單
       const rawTime = (ev.timeDetail || '整天').trim();
       document.getElementById('formTimeDetail').value = rawTime;
 
@@ -2263,30 +3856,25 @@ function doPost(e) {
 
       if (rawTime === '整天' || rawTime === '全天' || !rawTime) {
         onTimeModeChange('allDay');
-        document.getElementById('formStartTime').value = '09:00';
-        document.getElementById('formEndTime').value = '18:00';
+        set24HourSelectValues('09:00', '18:00');
       } else if (timeRangeMatch) {
         onTimeModeChange('timeRange');
-        document.getElementById('formStartTime').value = timeRangeMatch[1].padStart(5, '0');
-        document.getElementById('formEndTime').value = timeRangeMatch[2].padStart(5, '0');
+        set24HourSelectValues(timeRangeMatch[1].padStart(5, '0'), timeRangeMatch[2].padStart(5, '0'));
       } else if (singleTimeMatch) {
         onTimeModeChange('timeRange');
-        document.getElementById('formStartTime').value = singleTimeMatch[1].padStart(5, '0');
-        document.getElementById('formEndTime').value = '18:00';
+        set24HourSelectValues(singleTimeMatch[1].padStart(5, '0'), '18:00');
       } else if (rawTime.includes('上午')) {
         onTimeModeChange('timeRange');
-        document.getElementById('formStartTime').value = '09:00';
-        document.getElementById('formEndTime').value = '12:00';
+        set24HourSelectValues('09:00', '12:00');
       } else if (rawTime.includes('下午')) {
         onTimeModeChange('timeRange');
-        document.getElementById('formStartTime').value = '13:00';
-        document.getElementById('formEndTime').value = '18:00';
+        set24HourSelectValues('13:00', '18:00');
       } else {
         onTimeModeChange('timeRange');
-        document.getElementById('formStartTime').value = '09:00';
-        document.getElementById('formEndTime').value = '18:00';
+        set24HourSelectValues('09:00', '18:00');
       }
 
+      onEventFormMemberChange();
       document.getElementById('btnDeleteEvent').classList.remove('hidden');
       document.getElementById('eventModal').classList.remove('hidden');
       lucide.createIcons();
@@ -2299,12 +3887,20 @@ function doPost(e) {
     function saveEvent(e) {
       e.preventDefault();
       const eventId = document.getElementById('formEventId').value;
-      const memberId = document.getElementById('formMemberId').value;
       const startDate = document.getElementById('formStartDate').value;
       const endDate = document.getElementById('formEndDate').value;
-      const note = document.getElementById('formNote').value;
+      const note = document.getElementById('formNote').value.trim();
 
-      // 依時段模式合成 timeDetail
+      if (!startDate || !endDate) {
+        alert("請點選月曆設定開始與結束日期！");
+        return;
+      }
+      if (endDate < startDate) {
+        alert("結束日期不能早於開始日期！");
+        return;
+      }
+
+      // 依 24H 時段模式合成 timeDetail
       let timeDetail = '整天';
       const timeModeRadios = document.getElementsByName('formTimeMode');
       let selectedTimeMode = 'allDay';
@@ -2313,11 +3909,10 @@ function doPost(e) {
       }
 
       if (selectedTimeMode === 'timeRange') {
+        sync24HourSelects('end');
         const startT = document.getElementById('formStartTime').value || '09:00';
         const endT = document.getElementById('formEndTime').value || '18:00';
         timeDetail = `${startT} - ${endT}`;
-      } else {
-        timeDetail = '整天';
       }
 
       let type = 'leave';
@@ -2326,19 +3921,60 @@ function doPost(e) {
         if (r.checked) type = r.value;
       }
 
-      if (endDate < startDate) {
-        alert("結束日期不能早於開始日期！");
-        return;
-      }
-
       if (eventId) {
+        const memberId = document.getElementById('formMemberId').value;
         const index = currentData.events.findIndex(x => x.id === eventId);
         if (index !== -1) {
           currentData.events[index] = { id: eventId, memberId, type, startDate, endDate, timeDetail, note };
         }
+      } else if (eventFormSelectMode === 'multi') {
+        const chosenIds = Array.from(eventFormSelectedIds);
+        if (chosenIds.length === 0) {
+          alert("請至少勾選 1 位參與人員！");
+          return;
+        }
+        if (type === 'event') {
+          // 若類型為「活動/其他」且多選部分人員，直接建立為指定部分人員之團隊/公司活動，甘特圖與活動管理完美同步！
+          if (!currentData.companyEvents) currentData.companyEvents = [];
+          const isAllSelected = chosenIds.length >= currentData.members.length;
+          currentData.companyEvents.push({
+            id: 'ce-' + Date.now(),
+            name: note || '團隊活動',
+            startDate,
+            endDate,
+            note: selectedTimeMode === 'timeRange' ? `時段：${timeDetail}` : '',
+            scope: isAllSelected ? 'all' : 'partial',
+            memberIds: isAllSelected ? [] : chosenIds
+          });
+        } else {
+          chosenIds.forEach((mid, idx) => {
+            currentData.events.push({
+              id: `ev-${Date.now()}-${idx}`,
+              memberId: mid,
+              type,
+              startDate,
+              endDate,
+              timeDetail,
+              note
+            });
+          });
+        }
       } else {
-        const newId = 'ev-' + Date.now();
-        currentData.events.push({ id: newId, memberId, type, startDate, endDate, timeDetail, note });
+        const memberId = document.getElementById('formMemberId').value;
+        if (memberId === 'all') {
+          if (!currentData.companyEvents) currentData.companyEvents = [];
+          currentData.companyEvents.push({
+            id: 'ce-' + Date.now(),
+            name: note || '全體活動',
+            startDate,
+            endDate,
+            note: selectedTimeMode === 'timeRange' ? `時段：${timeDetail}` : '',
+            scope: 'all',
+            memberIds: []
+          });
+        } else {
+          currentData.events.push({ id: 'ev-' + Date.now(), memberId, type, startDate, endDate, timeDetail, note });
+        }
       }
 
       saveData();
@@ -2360,20 +3996,149 @@ function doPost(e) {
       }
     }
 
-    // Modal 2 & 3：成員管理功能
+    // ==========================================
+    // 公司與團隊活動管理邏輯 (支援全體人員 或 指定部分人員 + 點姓名看出勤指引)
+    // ==========================================
+    let ceSelectedMemberIds = new Set();
+    let ceInspectedMemberId = null;
 
-    // ==========================================
-    // 公司重要活動管理邏輯 (Company Events Management)
-    // ==========================================
-    function openManageCompanyEventsModal() {
+    function openManageCompanyEventsModal(editId = null) {
       resetCompanyEventForm();
       renderCompanyEventsList();
       document.getElementById('companyEventsModal').classList.remove('hidden');
+      if (editId) {
+        editCompanyEvent(editId);
+      }
       lucide.createIcons();
     }
 
     function closeManageCompanyEventsModal() {
       document.getElementById('companyEventsModal').classList.add('hidden');
+    }
+
+    function onCompanyEventScopeChange(scope) {
+      const radios = document.getElementsByName('companyEventScope');
+      for (const r of radios) {
+        r.checked = (r.value === scope);
+      }
+      const panel = document.getElementById('companyEventPartialPanel');
+      if (panel) {
+        if (scope === 'partial') {
+          panel.classList.remove('hidden');
+          renderCompanyEventPartialMemberSelector();
+        } else {
+          panel.classList.add('hidden');
+        }
+      }
+    }
+
+    function onCompanyEventDatesUpdated() {
+      const panel = document.getElementById('companyEventPartialPanel');
+      if (panel && !panel.classList.contains('hidden')) {
+        renderCompanyEventPartialMemberSelector();
+        renderCompanyEventMemberGuide();
+      }
+    }
+
+    function toggleCompanyEventMemberCheck(memberId, checked) {
+      if (checked) ceSelectedMemberIds.add(memberId);
+      else ceSelectedMemberIds.delete(memberId);
+      ceInspectedMemberId = memberId;
+      renderCompanyEventPartialMemberSelector();
+      renderCompanyEventMemberGuide();
+    }
+
+    function inspectCompanyEventMember(memberId) {
+      ceInspectedMemberId = memberId;
+      renderCompanyEventPartialMemberSelector();
+      renderCompanyEventMemberGuide();
+    }
+
+    function clearCompanyEventInspectedMember() {
+      ceInspectedMemberId = null;
+      renderCompanyEventPartialMemberSelector();
+      renderCompanyEventMemberGuide();
+    }
+
+    function toggleAllCompanyEventMembers(selectAll) {
+      if (selectAll) {
+        currentData.members.forEach(m => ceSelectedMemberIds.add(m.id));
+      } else {
+        ceSelectedMemberIds.clear();
+      }
+      renderCompanyEventPartialMemberSelector();
+    }
+
+    function toggleDeptInCompanyEvent(deptName) {
+      const deptMembers = currentData.members.filter(m => (m.org || m.dept || '預設部門').trim() === deptName);
+      const allSelected = deptMembers.every(m => ceSelectedMemberIds.has(m.id));
+      deptMembers.forEach(m => {
+        if (allSelected) ceSelectedMemberIds.delete(m.id);
+        else ceSelectedMemberIds.add(m.id);
+      });
+      renderCompanyEventPartialMemberSelector();
+    }
+
+    function renderCompanyEventPartialMemberSelector() {
+      const countBadge = document.getElementById('ceSelectedMemberCount');
+      const deptBar = document.getElementById('companyEventDeptQuickBar');
+      const grid = document.getElementById('companyEventMemberGrid');
+      if (!grid) return;
+
+      if (countBadge) countBadge.innerText = `已選 ${ceSelectedMemberIds.size} / ${currentData.members.length} 人`;
+
+      const sDate = document.getElementById('companyEventFormStartDate')?.value;
+      const eDate = document.getElementById('companyEventFormEndDate')?.value;
+
+      const depts = Array.from(new Set(currentData.members.map(m => (m.org || m.dept || '預設部門').trim()).filter(Boolean)));
+      if (deptBar) {
+        deptBar.innerHTML = depts.map(d => {
+          const deptMembers = currentData.members.filter(m => (m.org || m.dept || '預設部門').trim() === d);
+          const selectedInDept = deptMembers.filter(m => ceSelectedMemberIds.has(m.id)).length;
+          const activeCls = selectedInDept === deptMembers.length
+            ? 'bg-purple-600 text-white border-purple-600'
+            : 'bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200';
+          return `
+            <button type="button" onclick="toggleDeptInCompanyEvent('${d.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded border text-[10px] font-bold transition-colors ${activeCls}">
+              🏢 ${d} (${selectedInDept}/${deptMembers.length})
+            </button>
+          `;
+        }).join('');
+      }
+
+      grid.innerHTML = currentData.members.map(m => {
+        const isChecked = ceSelectedMemberIds.has(m.id);
+        const isInspected = ceInspectedMemberId === m.id;
+        const att = analyzeMemberAttendance(m.id, sDate, eDate);
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border transition-all ${isInspected ? 'border-purple-500 bg-purple-50/80 ring-1 ring-purple-300' : (isChecked ? 'border-purple-300 bg-purple-50/30' : 'border-slate-200 bg-white')}">
+            <div class="flex items-center space-x-2 min-w-0 flex-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompanyEventMemberCheck('${m.id}', this.checked)" class="rounded text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0">
+              <button type="button" onclick="inspectCompanyEventMember('${m.id}')" class="flex items-center space-x-1.5 text-left min-w-0 flex-1 group" title="點選人員名稱查看出勤狀況指引">
+                <span class="w-5 h-5 rounded-full text-white font-bold text-[9px] flex items-center justify-center shrink-0" style="background-color: ${m.color || '#8b5cf6'}">${m.avatar || m.name.slice(0,2)}</span>
+                <span class="font-bold text-slate-800 group-hover:text-purple-700 group-hover:underline truncate text-[11px]">${m.name}</span>
+              </button>
+            </div>
+            <button type="button" onclick="inspectCompanyEventMember('${m.id}')" title="點選檢視出勤狀況" class="px-1.5 py-0.5 rounded border text-[9px] font-bold shrink-0 ml-1 ${att ? att.statusBadgeClass : ''}">
+              ${att ? `${att.statusIcon} ${att.statusLabel}` : '查看狀況'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompanyEventMemberGuide() {
+      const box = document.getElementById('companyEventMemberGuideBox');
+      if (!box) return;
+      if (!ceInspectedMemberId) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const sDate = document.getElementById('companyEventFormStartDate')?.value;
+      const eDate = document.getElementById('companyEventFormEndDate')?.value;
+      box.innerHTML = buildInlineAttendanceGuideHTML(ceInspectedMemberId, sDate, eDate, 'clearCompanyEventInspectedMember()');
+      box.classList.remove('hidden');
     }
 
     function renderCompanyEventsList() {
@@ -2385,7 +4150,7 @@ function doPost(e) {
       if (badge) badge.innerText = `共 ${events.length} 項活動`;
 
       if (events.length === 0) {
-        container.innerHTML = `<div class="text-slate-400 text-center py-4">目前尚無自訂公司活動</div>`;
+        container.innerHTML = `<div class="text-slate-400 text-center py-4">目前尚無自訂活動</div>`;
         return;
       }
 
@@ -2394,22 +4159,28 @@ function doPost(e) {
         const d2 = new Date(e.endDate);
         const diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
         const rangeText = (e.startDate === e.endDate) ? e.startDate : `${e.startDate} ~ ${e.endDate} (${diffDays}天)`;
+        const sum = getCompanyEventScopeSummary(e);
 
         return `
           <div class="flex items-center justify-between p-2.5 bg-white border border-slate-200/80 rounded-lg hover:border-purple-300 transition-colors">
             <div class="space-y-0.5 min-w-0 flex-1">
-              <div class="flex items-center space-x-2">
-                <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${sum.isPartial ? 'border-2 border-purple-600 bg-white' : 'bg-purple-600'}"></span>
                 <span class="font-extrabold text-xs text-purple-950 truncate">${e.name}</span>
                 <span class="text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.2 rounded border border-purple-200 font-mono">${rangeText}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${sum.isPartial ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${sum.isPartial ? '👥 ' + sum.badgeText : '🌐 全體人員'}</span>
               </div>
-              ${e.note ? `<div class="text-[11px] text-slate-500 pl-4 truncate">${e.note}</div>` : ''}
+              <div class="text-[11px] text-slate-500 pl-3.5 truncate">
+                ${sum.isPartial ? `<span class="text-purple-700 font-semibold">參與：${sum.namesText}</span>` : ''}
+                ${sum.isPartial && e.note ? ' ｜ ' : ''}
+                ${e.note || ''}
+              </div>
             </div>
-            <div class="flex items-center space-x-1.5 shrink-0 ml-2">
-              <button onclick="editCompanyEvent('${e.id}')" title="編輯" class="p-1 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded">
+            <div class="flex items-center space-x-1 shrink-0 ml-2">
+              <button onclick="editCompanyEvent('${e.id}')" title="編輯活動與參與人員" class="p-1.5 text-slate-500 hover:text-purple-700 hover:bg-purple-50 rounded">
                 <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="deleteCompanyEvent('${e.id}')" title="刪除" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded">
+              <button onclick="deleteCompanyEvent('${e.id}')" title="刪除" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -2422,28 +4193,24 @@ function doPost(e) {
     function resetCompanyEventForm() {
       document.getElementById('formCompanyEventId').value = '';
       document.getElementById('companyEventFormName').value = '';
-      document.getElementById('companyEventFormStartDate').value = '';
-      document.getElementById('companyEventFormEndDate').value = '';
       document.getElementById('companyEventFormNote').value = '';
+
+      const defaultDay = formatDateStr(currentYear, currentMonth, 1);
+      setCalendarRangeValues('ceCal', defaultDay, defaultDay);
+      toggleInlineCalendar('ceCal', false);
+
+      ceSelectedMemberIds = new Set();
+      ceInspectedMemberId = null;
+      onCompanyEventScopeChange('all');
+      renderCompanyEventMemberGuide();
 
       document.getElementById('companyEventFormHeading').innerHTML = `
         <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-purple-600"></i>
-        新增公司活動
+        新增公司 / 部分人員活動
       `;
-      document.getElementById('btnSubmitCompanyEventText').innerText = '儲存公司活動';
+      document.getElementById('btnSubmitCompanyEventText').innerText = '儲存活動設定';
       document.getElementById('btnCancelEditCompanyEvent').classList.add('hidden');
       lucide.createIcons();
-    }
-
-    function onCompanyEventStartDateChange() {
-      const start = document.getElementById('companyEventFormStartDate').value;
-      const endEl = document.getElementById('companyEventFormEndDate');
-      if (start) {
-        endEl.min = start;
-        if (!endEl.value || endEl.value < start) {
-          endEl.value = start;
-        }
-      }
     }
 
     function editCompanyEvent(id) {
@@ -2452,16 +4219,22 @@ function doPost(e) {
 
       document.getElementById('formCompanyEventId').value = e.id;
       document.getElementById('companyEventFormName').value = e.name;
-      document.getElementById('companyEventFormStartDate').value = e.startDate;
-      document.getElementById('companyEventFormEndDate').value = e.endDate;
-      document.getElementById('companyEventFormEndDate').min = e.startDate;
       document.getElementById('companyEventFormNote').value = e.note || '';
+
+      setCalendarRangeValues('ceCal', e.startDate, e.endDate);
+      toggleInlineCalendar('ceCal', false);
+
+      const isPartial = e.scope === 'partial';
+      ceSelectedMemberIds = new Set(Array.isArray(e.memberIds) ? e.memberIds : []);
+      ceInspectedMemberId = null;
+      onCompanyEventScopeChange(isPartial ? 'partial' : 'all');
+      renderCompanyEventMemberGuide();
 
       document.getElementById('companyEventFormHeading').innerHTML = `
         <i data-lucide="edit-3" class="w-3.5 h-3.5 text-purple-600"></i>
-        編輯公司活動：${e.name}
+        編輯活動：${e.name}
       `;
-      document.getElementById('btnSubmitCompanyEventText').innerText = '更新活動內容';
+      document.getElementById('btnSubmitCompanyEventText').innerText = '更新活動設定';
       document.getElementById('btnCancelEditCompanyEvent').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -2474,14 +4247,28 @@ function doPost(e) {
       const endDate = document.getElementById('companyEventFormEndDate').value;
       const note = document.getElementById('companyEventFormNote').value.trim();
 
-      if (!name || !startDate || !endDate) {
-        alert("請完整填寫活動名稱、開始與結束日期！");
-        return;
+      let scope = 'all';
+      const scopeRadios = document.getElementsByName('companyEventScope');
+      for (const r of scopeRadios) {
+        if (r.checked) scope = r.value;
       }
 
+      if (!name || !startDate || !endDate) {
+        alert("請完整填寫活動名稱，並點選月曆設定日期！");
+        return;
+      }
       if (endDate < startDate) {
         alert("結束日期不能早於開始日期！");
         return;
+      }
+
+      let memberIds = [];
+      if (scope === 'partial') {
+        memberIds = Array.from(ceSelectedMemberIds);
+        if (memberIds.length === 0) {
+          alert("您選擇了「指定部分人員」，請至少勾選 1 位參與成員！");
+          return;
+        }
       }
 
       if (!currentData.companyEvents) currentData.companyEvents = [];
@@ -2489,37 +4276,241 @@ function doPost(e) {
       if (id) {
         const idx = currentData.companyEvents.findIndex(item => item.id === id);
         if (idx !== -1) {
-          currentData.companyEvents[idx] = { ...currentData.companyEvents[idx], name, startDate, endDate, note };
+          currentData.companyEvents[idx] = { ...currentData.companyEvents[idx], name, startDate, endDate, note, scope, memberIds };
         }
       } else {
         const newId = "ce-" + Date.now();
-        currentData.companyEvents.push({ id: newId, name, startDate, endDate, note });
+        currentData.companyEvents.push({ id: newId, name, startDate, endDate, note, scope, memberIds });
       }
 
       saveData();
-      refreshAll();
       renderCompanyEventsList();
       resetCompanyEventForm();
-      await pushDataToCloudSilently();
     }
 
     async function deleteCompanyEvent(id) {
       const e = (currentData.companyEvents || []).find(item => item.id === id);
       const name = e ? e.name : '此活動';
-      if (!confirm(`確定要刪除「${name}」公司活動嗎？刪除後甘特圖將不再以此高亮。`)) {
+      if (!confirm(`確定要刪除「${name}」活動嗎？`)) {
         return;
       }
 
       currentData.companyEvents = (currentData.companyEvents || []).filter(item => item.id !== id);
       saveData();
-      refreshAll();
       renderCompanyEventsList();
       resetCompanyEventForm();
-      await pushDataToCloudSilently();
+    }
+
+    // ==========================================
+    // 國定假日手動修改與管理邏輯 (Holidays Management)
+    // ==========================================
+    let holidayModalYearFilter = String(SYSTEM_TODAY.getFullYear());
+
+    function openManageHolidaysModal(focusDateStr = null) {
+      if (focusDateStr) {
+        holidayModalYearFilter = focusDateStr.slice(0, 4);
+      } else {
+        holidayModalYearFilter = String(currentYear);
+      }
+      resetHolidayForm();
+      renderHolidayModalYearTabs();
+      renderHolidaysList();
+      document.getElementById('holidaysModal').classList.remove('hidden');
+
+      if (focusDateStr) {
+        editHolidayByDate(focusDateStr);
+      }
+      lucide.createIcons();
+    }
+
+    function closeManageHolidaysModal() {
+      document.getElementById('holidaysModal').classList.add('hidden');
+    }
+
+    function setHolidayModalYearFilter(yr) {
+      holidayModalYearFilter = yr;
+      renderHolidayModalYearTabs();
+      renderHolidaysList();
+    }
+
+    function renderHolidayModalYearTabs() {
+      const container = document.getElementById('holidayYearFilterTabs');
+      if (!container) return;
+
+      const yearsSet = new Set(['2026', '2027', String(currentYear)]);
+      (currentData.holidays || []).forEach(h => {
+        if (h.date && h.date.length >= 4) yearsSet.add(h.date.slice(0, 4));
+      });
+      const years = Array.from(yearsSet).sort();
+
+      let html = '';
+      years.forEach(yr => {
+        const active = holidayModalYearFilter === yr;
+        html += `<button type="button" onclick="setHolidayModalYearFilter('${yr}')" class="px-2.5 py-1 rounded-lg font-bold border text-xs transition-colors ${active ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">${yr} 年</button>`;
+      });
+      const allActive = holidayModalYearFilter === 'all';
+      html += `<button type="button" onclick="setHolidayModalYearFilter('all')" class="px-2.5 py-1 rounded-lg font-bold border text-xs transition-colors ${allActive ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">全部</button>`;
+      container.innerHTML = html;
+    }
+
+    function renderHolidaysList() {
+      const container = document.getElementById('holidaysListContainer');
+      const badge = document.getElementById('holidaysCountBadge');
+      if (!container) return;
+
+      let list = (currentData.holidays || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (holidayModalYearFilter !== 'all') {
+        list = list.filter(h => h.date.startsWith(holidayModalYearFilter + '-'));
+      }
+
+      if (badge) badge.innerText = `共 ${list.length} 天休假`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-slate-400 text-center py-4">此年份尚無國定假日紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(h => {
+        const disp = formatDisplayDateWithWeekday(h.date);
+        const isEditing = document.getElementById('formHolidayOriginalDate')?.value === h.date;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 bg-white border rounded-lg transition-colors ${isEditing ? 'border-rose-500 bg-rose-50/40 ring-1 ring-rose-300' : 'border-slate-200/80 hover:border-rose-300'}">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              <span class="font-mono font-extrabold text-xs text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${disp}</span>
+              <span class="font-extrabold text-xs text-slate-900">${h.name}</span>
+              ${h.note ? `<span class="text-[11px] text-slate-400 truncate">(${h.note})</span>` : ''}
+            </div>
+            <div class="flex items-center space-x-1 shrink-0 ml-2">
+              <button type="button" onclick="editHolidayByDate('${h.date}')" class="px-2 py-1 text-rose-700 hover:bg-rose-50 rounded font-bold border border-rose-200 text-[11px]">
+                修改
+              </button>
+              <button type="button" onclick="deleteHolidayByDate('${h.date}')" class="px-2 py-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded font-bold border border-slate-200 text-[11px]">
+                刪除
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onHolidayDatesUpdated() {}
+
+    function resetHolidayForm() {
+      document.getElementById('formHolidayOriginalDate').value = '';
+      document.getElementById('holidayFormName').value = '';
+      document.getElementById('holidayFormNote').value = '';
+
+      const baseYear = holidayModalYearFilter !== 'all' ? parseInt(holidayModalYearFilter) : currentYear;
+      const defaultDate = formatDateStr(baseYear, currentMonth, 1);
+      setCalendarRangeValues('holCal', defaultDate, defaultDate);
+      toggleInlineCalendar('holCal', false);
+
+      document.getElementById('holidayFormHeading').innerHTML = `
+        <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-rose-600"></i>
+        新增國定假日 / 連假（可點選單日或連續多日區間）
+      `;
+      document.getElementById('btnSubmitHolidayText').innerText = '儲存國定假日';
+      document.getElementById('btnCancelEditHoliday').classList.add('hidden');
+      renderHolidaysList();
+      lucide.createIcons();
+    }
+
+    function editHolidayByDate(dateStr) {
+      const h = (currentData.holidays || []).find(x => x.date === dateStr);
+      if (!h) return;
+
+      document.getElementById('formHolidayOriginalDate').value = h.date;
+      document.getElementById('holidayFormName').value = h.name || '';
+      document.getElementById('holidayFormNote').value = h.note || '';
+
+      setCalendarRangeValues('holCal', h.date, h.date);
+      toggleInlineCalendar('holCal', true);
+
+      document.getElementById('holidayFormHeading').innerHTML = `
+        <i data-lucide="edit-3" class="w-3.5 h-3.5 text-rose-600"></i>
+        修改國定假日：${h.date} ${h.name}（點選下方月曆可直接改期）
+      `;
+      document.getElementById('btnSubmitHolidayText').innerText = '更新假日設定';
+      document.getElementById('btnCancelEditHoliday').classList.remove('hidden');
+      renderHolidaysList();
+      lucide.createIcons();
+    }
+
+    function saveHolidayForm(e) {
+      e.preventDefault();
+      const origDate = document.getElementById('formHolidayOriginalDate').value;
+      const name = document.getElementById('holidayFormName').value.trim();
+      const note = document.getElementById('holidayFormNote').value.trim();
+      const startDate = document.getElementById('holidayFormStartDate').value;
+      const endDate = document.getElementById('holidayFormEndDate').value;
+
+      if (!name || !startDate || !endDate) {
+        alert("請輸入假日名稱並點選休假日期！");
+        return;
+      }
+      if (endDate < startDate) {
+        alert("結束日期不能早於開始日期！");
+        return;
+      }
+
+      if (!Array.isArray(currentData.holidays)) currentData.holidays = [];
+
+      if (origDate) {
+        // 修改單筆國定假日（支援修改日期、名稱、備註）
+        currentData.holidays = currentData.holidays.filter(h => h.date !== origDate && h.date !== startDate);
+        currentData.holidays.push({ date: startDate, name, note });
+      } else {
+        // 新增單日或連續多日連假
+        let cur = new Date(startDate);
+        const end = new Date(endDate);
+        while (cur <= end) {
+          const dStr = formatDateStr(cur.getFullYear(), cur.getMonth(), cur.getDate());
+          currentData.holidays = currentData.holidays.filter(h => h.date !== dStr);
+          currentData.holidays.push({ date: dStr, name, note });
+          cur.setDate(cur.getDate() + 1);
+        }
+      }
+
+      currentData.holidays.sort((a, b) => a.date.localeCompare(b.date));
+      currentData.holidaysVersion = 2;
+      saveData();
+      renderHolidayModalYearTabs();
+      resetHolidayForm();
+    }
+
+    function deleteHolidayByDate(dateStr) {
+      const h = (currentData.holidays || []).find(x => x.date === dateStr);
+      if (!h) return;
+      if (!confirm(`確定要刪除國定假日「${h.date} ${h.name}」嗎？\n刪除後該日若為平日將恢復計入工作日。`)) return;
+
+      currentData.holidays = (currentData.holidays || []).filter(x => x.date !== dateStr);
+      currentData.holidaysVersion = 2;
+      saveData();
+      resetHolidayForm();
+    }
+
+    function restoreDefaultHolidaysForYear() {
+      const targetLabel = holidayModalYearFilter === 'all' ? '全部預設年份 (2026-2027)' : `${holidayModalYearFilter} 年`;
+      if (!confirm(`確定要將【${targetLabel}】還原為系統預設國定假日（含 2027/02/04 小年夜起休）嗎？`)) return;
+
+      if (holidayModalYearFilter === 'all') {
+        currentData.holidays = JSON.parse(JSON.stringify(DEFAULT_DATA.holidays));
+      } else {
+        const prefix = holidayModalYearFilter + '-';
+        currentData.holidays = (currentData.holidays || []).filter(h => !h.date.startsWith(prefix));
+        DEFAULT_DATA.holidays.filter(h => h.date.startsWith(prefix)).forEach(dh => {
+          currentData.holidays.push({ ...dh });
+        });
+      }
+      currentData.holidays.sort((a, b) => a.date.localeCompare(b.date));
+      currentData.holidaysVersion = 2;
+      saveData();
+      renderHolidayModalYearTabs();
+      resetHolidayForm();
     }
 
     function openManageMembersModal() {
-
       populateBatchDeptOptions();
       renderManageMembersList();
       document.getElementById('manageMembersModal').classList.remove('hidden');
@@ -2605,39 +4596,39 @@ function doPost(e) {
       const container = document.getElementById('modalMemberList');
       if (!container) return;
 
-      // 依部門分組 (Group by Department)
       const depts = Array.from(new Set(currentData.members.map(m => (m.org || m.dept || '未指派部門').trim()).filter(Boolean)));
       
       container.innerHTML = depts.map(deptName => {
         const deptMembers = currentData.members.filter(m => (m.org || m.dept || '未指派部門').trim() === deptName);
         return `
           <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
-            <!-- 部門分組標題列 -->
             <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">
               <div class="flex items-center space-x-1.5 font-black text-slate-800 text-xs">
                 <i data-lucide="building" class="w-3.5 h-3.5 text-sky-600"></i>
                 <span>${deptName}</span>
                 <span class="text-[10px] font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded-full">${deptMembers.length} 人</span>
               </div>
-              <button type="button" onclick="selectDeptToBatchUpdate('${deptName}')" class="text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline flex items-center gap-1">
+              <button type="button" onclick="selectDeptToBatchUpdate('${deptName.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline flex items-center gap-1">
                 調整此部門成員 ➔
               </button>
             </div>
 
-            <!-- 該部門成員卡片列表 -->
             <div class="space-y-1.5">
               ${deptMembers.map(m => `
                 <div class="p-2 rounded-lg border border-slate-200/80 bg-white flex items-center justify-between shadow-2xs">
-                  <div class="flex items-center space-x-2.5 min-w-0 flex-1">
+                  <button type="button" onclick="openMemberAttendanceModal('${m.id}')" title="點選人員名稱檢視出勤狀況指引" class="flex items-center space-x-2.5 min-w-0 flex-1 text-left group">
                     <div class="w-7 h-7 rounded-full text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0" style="background-color: ${m.color}">
                       ${m.avatar}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-xs text-slate-900">${m.fullName || (m.name + ' (' + m.chineseName + ')')}</div>
-                      <div class="text-[10px] text-slate-400 truncate">${m.role}</div>
+                      <div class="font-bold text-xs text-slate-900 group-hover:text-sky-700 group-hover:underline">${m.fullName || (m.name + ' (' + m.chineseName + ')')}</div>
+                      <div class="text-[10px] text-slate-400 truncate">${m.role} · <span class="text-sky-600">點擊查看出勤狀況</span></div>
                     </div>
-                  </div>
+                  </button>
                   <div class="flex items-center space-x-1.5 shrink-0 ml-2">
+                    <button onclick="openMemberAttendanceModal('${m.id}')" class="px-2 py-1 text-emerald-700 hover:bg-emerald-50 rounded font-bold border border-emerald-200 text-xs">
+                      出勤指引
+                    </button>
                     <button onclick="openEditMemberModal('${m.id}')" class="px-2 py-1 text-sky-600 hover:bg-sky-50 rounded font-bold border border-sky-200 text-xs">
                       編輯
                     </button>
@@ -2663,7 +4654,6 @@ function doPost(e) {
       document.getElementById('memberFormColorHex').value = '#3b82f6';
       document.getElementById('btnDeleteMember').classList.add('hidden');
 
-      // 填充代理人選入 select
       const proxyEl = document.getElementById('memberFormProxy');
       if (proxyEl) {
         proxyEl.innerHTML = '<option value="">— 無代理人 —</option>' +
@@ -2690,7 +4680,6 @@ function doPost(e) {
       document.getElementById('memberFormColor').value = member.color || '#3b82f6';
       document.getElementById('memberFormColorHex').value = member.color || '#3b82f6';
 
-      // 填充代理人 select（排除自己）
       const proxyEl = document.getElementById('memberFormProxy');
       if (proxyEl) {
         proxyEl.innerHTML = '<option value="">— 無代理人 —</option>' +
@@ -2726,7 +4715,6 @@ function doPost(e) {
         avatar = name.slice(0, 2).toUpperCase();
       }
 
-      // 自動組成完整顯示名稱
       const fullName = chineseName ? `${name} (${chineseName})` : name;
 
       if (id) {
@@ -2782,6 +4770,7 @@ function doPost(e) {
         try {
           const imported = JSON.parse(event.target.result);
           if (imported.members && imported.events) {
+            normalizeLoadedData(imported);
             currentData = imported;
             saveData();
             alert("成功匯入團隊行事曆資料！");
